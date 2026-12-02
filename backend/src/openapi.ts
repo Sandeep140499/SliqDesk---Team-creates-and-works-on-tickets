@@ -287,7 +287,17 @@ export const openApiDocument = {
       Organization: {
         type: 'object',
         required: ['id', 'name'],
-        properties: { id: { type: 'string', format: 'uuid' }, name: { type: 'string' } },
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          name: { type: 'string' },
+          emailDomain: {
+            type: 'string',
+            nullable: true,
+            example: 'sliqdesk.test',
+            description:
+              'Pinned from the signup Admin email. A convenience suffix, not domain verification or the authorization boundary.',
+          },
+        },
       },
       User: {
         type: 'object',

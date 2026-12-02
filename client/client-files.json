@@ -27,6 +27,7 @@
     "src/styles.css",
     "src/types.ts",
     "tests/api.test.ts",
+    "tests/final-demo.test.tsx",
     "tests/helpers/dom.ts",
     "tests/helpers/fixture.ts",
     "tests/integration/member-first-login.tsx",

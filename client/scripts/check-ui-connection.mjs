@@ -229,9 +229,32 @@ try {
   await json('/api/tickets/stats', { cookie: viewer.cookie });
   await (await request('/api/members', { cookie: viewer.cookie, status: 403 })).arrayBuffer();
   await (
-    await request('/api/tickets', { cookie: viewer.cookie, method: 'POST', body: {}, status: 403 })
+    await request('/api/tickets/00000000-0000-4000-8000-000000000000', {
+      cookie: viewer.cookie,
+      method: 'PATCH',
+      body: { status: 'resolved' },
+      status: 403,
+    })
   ).arrayBuffer();
-  pass('Viewer can read ticket counts and is rejected by protected member/write APIs');
+  pass('Viewer can read ticket counts and cannot manage members or change existing tickets');
+
+  const agent = await login(
+    process.env.CHECK_AGENT_EMAIL || 'agent@acme.test',
+    process.env.CHECK_AGENT_PASSWORD || password,
+  );
+  ensure(
+    agent.user.role === 'agent' && agent.user.orgId === admin.user.orgId,
+    'Use an Agent in the primary organization.',
+  );
+  const assigned = await json('/api/tickets', { cookie: agent.cookie });
+  ensure(
+    assigned.tickets.every((ticket) => ticket.assigneeId === agent.user.id),
+    'An Agent received a ticket assigned to someone else.',
+  );
+  await (
+    await request('/api/tickets', { cookie: agent.cookie, method: 'POST', body: {}, status: 403 })
+  ).arrayBuffer();
+  pass('Agent reads only assigned tickets and cannot create tickets');
 
   await (
     await request('/api/auth/logout', {

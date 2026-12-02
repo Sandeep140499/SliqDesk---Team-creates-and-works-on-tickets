@@ -80,9 +80,9 @@ export function createAuthRouter(store: Store) {
       const result = await store.transaction(async (client) => {
         const organizationId = randomUUID();
         const organizationResult = await client.query<Organization>(
-          `INSERT INTO organizations (id, name)
-           VALUES ($1, $2) RETURNING id, name`,
-          [organizationId, input.organizationName],
+          `INSERT INTO organizations (id, name, email_domain)
+           VALUES ($1, $2, $3) RETURNING id, name, email_domain AS "emailDomain"`,
+          [organizationId, input.organizationName, input.email.split('@')[1]],
         );
         const userResult = await client.query<User>(
           `INSERT INTO users (id, org_id, name, email, password_hash, role)
@@ -141,7 +141,7 @@ export function createAuthRouter(store: Store) {
     }
 
     const organization = await store.get<Organization>(
-      'SELECT id, name FROM organizations WHERE id = $1',
+      'SELECT id, name, email_domain AS "emailDomain" FROM organizations WHERE id = $1',
       user.orgId,
     );
     await issueSession(store, user, res);
@@ -160,7 +160,7 @@ export function createAuthRouter(store: Store) {
       return;
     }
     const organization = await store.get<Organization>(
-      'SELECT id, name FROM organizations WHERE id = $1',
+      'SELECT id, name, email_domain AS "emailDomain" FROM organizations WHERE id = $1',
       user.orgId,
     );
     res.json({ user, organization });

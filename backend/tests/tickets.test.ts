@@ -12,16 +12,25 @@ describe('tickets and comments', () => {
     await f?.close();
   });
 
-  it('allows Admin/Agent creation and Viewer read-only access', async () => {
+  it('allows Admin/Viewer creation, blocks Agent creation and keeps Viewer updates read-only', async () => {
     const t = f!;
     const agent = await t.member('agent');
     const viewer = await t.member('viewer');
     const ticket = await t.create({ priority: 'high' });
     assert.equal(ticket.status, 'open');
     assert.equal(ticket.orgId, t.owner.orgId);
-    assert.equal((await t.create({}, agent.cookie)).createdById, agent.user.id);
+    assert.equal((await t.create({}, viewer.cookie)).createdById, viewer.user.id);
+    assert.equal(
+      (
+        await t.request('/tickets', {
+          method: 'POST',
+          cookie: agent.cookie,
+          body: { title: 'Blocked Agent request', description: 'No creation permission' },
+        })
+      ).status,
+      403,
+    );
     for (const [path, method, body] of [
-      ['/tickets', 'POST', { title: 'Viewer ticket', description: 'Must be rejected.' }],
       [`/tickets/${ticket.id}`, 'PATCH', { priority: 'urgent' }],
       [`/tickets/${ticket.id}/comments`, 'POST', { body: 'Blocked' }],
     ] as const)
@@ -58,56 +67,53 @@ describe('tickets and comments', () => {
       400,
     );
   });
-  it('limits Agent updates to assigned or unassigned tickets', async () => {
+  it('limits Agents to assigned tickets and leaves assignment to Admins', async () => {
     const t = f!;
     const first = await t.member('agent', 'first@example.test');
     const second = await t.member('agent', 'second@example.test');
     const assigned = await t.create({ assigneeId: second.user.id });
+    const unassigned = await t.create();
+    for (const ticket of [assigned, unassigned]) {
+      assert.equal(
+        (await t.request(`/tickets/${ticket.id}`, { cookie: first.cookie })).status,
+        404,
+      );
+      assert.equal(
+        (
+          await t.request(`/tickets/${ticket.id}`, {
+            method: 'PATCH',
+            cookie: first.cookie,
+            body: { priority: 'urgent' },
+          })
+        ).status,
+        404,
+      );
+    }
+    const own = await t.create({ assigneeId: first.user.id });
     assert.equal(
       (
-        await t.request(`/tickets/${assigned.id}`, {
+        await t.request(`/tickets/${own.id}`, {
           method: 'PATCH',
           cookie: first.cookie,
-          body: { priority: 'urgent' },
+          body: { priority: 'high', status: 'in_progress' },
+        })
+      ).status,
+      200,
+    );
+    assert.equal(
+      (
+        await t.request(`/tickets/${own.id}`, {
+          method: 'PATCH',
+          cookie: first.cookie,
+          body: { assigneeId: second.user.id },
         })
       ).status,
       403,
     );
     assert.equal(
       (
-        await t.request(`/tickets/${assigned.id}`, {
+        await t.request(`/tickets/${own.id}`, {
           method: 'PATCH',
-          body: { priority: 'urgent' },
-        })
-      ).status,
-      200,
-    );
-    const unassigned = await t.create();
-    assert.equal(
-      (
-        await t.request(`/tickets/${unassigned.id}`, {
-          method: 'PATCH',
-          cookie: first.cookie,
-          body: { assigneeId: first.user.id },
-        })
-      ).status,
-      200,
-    );
-    assert.equal(
-      (
-        await t.request(`/tickets/${unassigned.id}`, {
-          method: 'PATCH',
-          cookie: first.cookie,
-          body: { status: 'in_progress' },
-        })
-      ).status,
-      200,
-    );
-    assert.equal(
-      (
-        await t.request(`/tickets/${unassigned.id}`, {
-          method: 'PATCH',
-          cookie: first.cookie,
           body: { assigneeId: second.user.id },
         })
       ).status,
@@ -115,13 +121,13 @@ describe('tickets and comments', () => {
     );
     assert.equal(
       (
-        await t.request(`/tickets/${unassigned.id}`, {
+        await t.request(`/tickets/${own.id}`, {
           method: 'PATCH',
           cookie: first.cookie,
           body: { priority: 'low' },
         })
       ).status,
-      403,
+      404,
     );
   });
   it('enforces status transitions and closed-ticket immutability', async () => {
@@ -158,7 +164,7 @@ describe('tickets and comments', () => {
   it('records the first response once and keeps the comment author’s historical role', async () => {
     const t = f!;
     const agent = await t.member('agent');
-    const ticket = await t.create({ priority: 'high' });
+    const ticket = await t.create({ priority: 'high', assigneeId: agent.user.id });
     const first = await t.comment(ticket.id, 'Investigating now.', agent.cookie);
     await t.comment(ticket.id, 'Additional information.');
     assert.equal(

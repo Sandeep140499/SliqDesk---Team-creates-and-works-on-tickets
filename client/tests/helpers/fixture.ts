@@ -47,9 +47,18 @@ export interface RequestRecord {
 }
 export function fixture(user: User = admin) {
   const state = {
-    session: { user, organization: { id: user.orgId, name: 'Acme Studio' } } as Session,
+    session: {
+      user,
+      organization: { id: user.orgId, name: 'Acme Studio', emailDomain: 'acme.test' },
+    } as Session,
     members: [admin, agent, viewer],
-    tickets: [structuredClone(sample)],
+    tickets: [
+      structuredClone(
+        user.role === 'agent'
+          ? { ...sample, assigneeId: user.id, assigneeName: user.name }
+          : sample,
+      ),
+    ],
     comments: [] as Comment[],
     recent: { events: [], notifications: [], cursor: '0' } as EventSnapshot,
     total: 1,
@@ -130,6 +139,8 @@ export function fixture(user: User = admin) {
       });
     }
     if (path === `/tickets/${sample.id}`) {
+      if (user.role === 'agent' && state.tickets[0]?.assigneeId !== user.id)
+        return json({ error: { code: 'TICKET_NOT_FOUND', message: 'Ticket not found.' } }, 404);
       if (method === 'PATCH') {
         if (state.stale)
           return json(

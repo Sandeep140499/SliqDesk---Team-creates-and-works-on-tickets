@@ -97,7 +97,7 @@ test('Admin dashboard exposes team management', async () => {
   assert.ok(screen.getByRole('button', { name: /Team members/ }));
 });
 
-test('Agent dashboard requests its assigned tickets and can navigate to the full workspace', async () => {
+test('Agent dashboard requests assigned tickets and its inbox has no creation control', async () => {
   const state = fixture(agent);
   render(<App />);
   assert.ok(await screen.findByRole('heading', { name: /Agent dashboard/ }));
@@ -106,20 +106,21 @@ test('Agent dashboard requests its assigned tickets and can navigate to the full
     assert.equal(new URL(`http://test${path}`).searchParams.get('assignee'), agent.id);
   });
   assert.equal(screen.queryByRole('button', { name: /Team members/ }), null);
-  fireEvent.click(screen.getByRole('button', { name: /All tickets/ }));
+  assert.equal(screen.queryByRole('button', { name: 'New ticket' }), null);
+  fireEvent.click(screen.getByRole('button', { name: /My assigned tickets/ }));
   await waitFor(() => {
     const path = state.requests.filter((r) => r.path.startsWith('/tickets?')).at(-1)!.path;
     assert.equal(new URL(`http://test${path}`).searchParams.get('assignee'), null);
   });
 });
 
-test('Viewer dashboard has read-only navigation and performs no member requests', async () => {
+test('Viewer dashboard allows request creation and performs no member requests', async () => {
   const state = fixture(viewer);
   render(<App />);
   assert.ok(await screen.findByRole('heading', { name: /Viewer dashboard/ }));
   assert.equal(screen.queryByRole('button', { name: /Team members/ }), null);
   assert.equal(screen.queryByRole('button', { name: /Assigned to me/ }), null);
-  assert.equal(screen.queryByRole('button', { name: 'New ticket' }), null);
+  assert.ok(screen.getByRole('button', { name: 'New ticket' }));
   assert.equal(
     state.requests.some((r) => r.path === '/members'),
     false,
@@ -154,8 +155,8 @@ test('Admin reset form checks confirmation and submits only the new password', a
   assert.equal(screen.queryByRole('dialog'), null);
 });
 
-test('an unassigned Agent must save a self-assignment before enabling status changes', async () => {
-  const state = fixture(agent);
+test('an assigned Agent can change status but cannot assign work', async () => {
+  fixture(agent);
   render(
     <TicketDetail
       id={sample.id}
@@ -169,16 +170,6 @@ test('an unassigned Agent must save a self-assignment before enabling status cha
     />,
   );
   await screen.findByRole('heading', { name: sample.title });
-  assert.equal((screen.getByLabelText('Status') as HTMLSelectElement).disabled, true);
-  assert.equal((screen.getByLabelText('Assignee') as HTMLSelectElement).disabled, false);
-  input('Assignee', agent.id);
-  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-  await waitFor(() =>
-    assert.equal((screen.getByLabelText('Status') as HTMLSelectElement).disabled, false),
-  );
-  assert.equal(state.requests.find((r) => r.method === 'PATCH')?.body.status, 'open');
-  input('Status', 'in_progress');
-  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-  await waitFor(() => assert.equal(state.requests.filter((r) => r.method === 'PATCH').length, 2));
-  assert.equal(state.requests.filter((r) => r.method === 'PATCH')[1].body.status, 'in_progress');
+  assert.equal((screen.getByLabelText('Status') as HTMLSelectElement).disabled, false);
+  assert.equal((screen.getByLabelText('Assignee') as HTMLSelectElement).disabled, true);
 });

@@ -178,12 +178,13 @@ export function Members({
           {
             role: 'Agent',
             description:
-              'Create and comment. Change status on assigned tickets; Admins control resolved status.',
+              'Work only on assigned tickets. Admins assign work and control resolved status.',
             icon: LifeBuoy,
           },
           {
             role: 'Viewer',
-            description: 'Read tickets and follow every conversation.',
+            description:
+              'Create requests and track all company tickets. Existing-ticket updates are read-only.',
             icon: Users,
           },
         ].map((r) => (

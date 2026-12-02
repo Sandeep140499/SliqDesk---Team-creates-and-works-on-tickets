@@ -128,7 +128,7 @@ export const ticketPaths = {
       operationId: 'listTickets',
       summary: 'List and filter your organization’s tickets',
       description:
-        'Overdue tickets are ordered first before pagination; newest creation time and ID break ties. Organization and all supplied filters still apply.',
+        'Overdue tickets are ordered first before pagination; newest creation time and ID break ties. Organization and all supplied filters still apply. Agents see only currently assigned tickets; Admins and Viewers see all company tickets.',
       parameters: [
         ...paging,
         { name: 'search', in: 'query', schema: { type: 'string', maxLength: 200 } },
@@ -154,7 +154,7 @@ export const ticketPaths = {
       operationId: 'createTicket',
       summary: 'Create an open ticket',
       description:
-        'Admins and Agents can create tickets. Organization and creator come from the session.',
+        'Only Admins and Viewers can create tickets. Viewer requests start unassigned; supplying an assignee as Viewer returns 403. Only Admins assign work. Organization and creator come from the session.',
       parameters: [writeHeader],
       requestBody: body({
         type: 'object',
@@ -236,6 +236,8 @@ export const ticketPaths = {
       ...protectedOperation,
       operationId: 'getTicket',
       summary: 'View a ticket',
+      description:
+        'Admins and Viewers read all company tickets. Agents read only currently assigned tickets; inaccessible IDs return 404.',
       parameters: [idParameter],
       responses: {
         '200': response('Ticket details.', ref('TicketResponse')),
@@ -250,7 +252,7 @@ export const ticketPaths = {
       operationId: 'updateTicket',
       summary: 'Update a ticket',
       description:
-        'Admins can update any nonclosed ticket. Agents can edit priority/assignee on their own or unassigned tickets. Only Admins and the current assignee can change status: an Agent must claim an unassigned ticket in a separate update first. Once resolved, only an Admin may reopen or close the ticket. These are the requested stricter status rules. Transitions: open → in_progress/resolved; in_progress → open/resolved; resolved → open/closed. Closed tickets are read-only.',
+        'Admins can update any nonclosed company ticket and manage assignments. Agents can update only tickets currently assigned to them and cannot reassign; other ticket IDs return 404. Viewers cannot update existing tickets. Once resolved, only an Admin can reopen or close. Transitions: open → in_progress/resolved; in_progress → open/resolved; resolved → open/closed. Closed tickets are immutable.',
       parameters: [idParameter, writeHeader],
       requestBody: body({
         type: 'object',
@@ -275,6 +277,8 @@ export const ticketPaths = {
       tags: ['Comments'],
       operationId: 'listComments',
       summary: 'List ticket comments',
+      description:
+        'Uses ticket visibility rules. Agents cannot access comments on other or unassigned tickets.',
       parameters: [idParameter, ...paging],
       responses: {
         '200': response('Oldest comments first.', ref('CommentListResponse')),
@@ -289,7 +293,8 @@ export const ticketPaths = {
       tags: ['Comments'],
       operationId: 'addComment',
       summary: 'Add a comment',
-      description: 'Admins and Agents can comment on any non-closed ticket in their organization.',
+      description:
+        'Admins can reply on nonclosed company tickets. Agents can reply only on their assigned nonclosed tickets. Viewers cannot comment.',
       parameters: [idParameter, writeHeader],
       requestBody: body({
         type: 'object',

@@ -108,6 +108,7 @@ test('member form, role change and removal use their documented endpoints; last 
   let added = false;
   const ui = render(
     <NewMember
+      organizationDomain="acme.test"
       close={noop}
       done={() => {
         added = true;
@@ -115,7 +116,7 @@ test('member form, role change and removal use their documented endpoints; last 
     />,
   );
   input('Full name', 'New Teammate');
-  input('Email address', 'new@acme.test');
+  input('Username', 'new');
   input('Role', 'viewer');
   input('Initial password', 'SliqDesk123!');
   fireEvent.click(screen.getByRole('button', { name: 'Add member' }));
@@ -147,22 +148,36 @@ test('member form, role change and removal use their documented endpoints; last 
   assert.equal(state.requests.at(-1)?.path, `/members/${viewer.id}`);
 });
 
-test('Viewer sees ticket details and comments, with no ticket or member write controls', async () => {
+test('Viewer can create requests but existing-ticket fields and comments stay read-only', async () => {
   fixture(viewer);
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: sample.title }));
   await screen.findByRole('heading', { name: sample.title });
   for (const label of ['Status', 'Priority', 'Assignee'])
     assert.equal((screen.getByLabelText(label) as HTMLSelectElement).disabled, true);
-  assert.equal(screen.queryByRole('button', { name: 'New ticket' }), null);
+  assert.ok(screen.getByRole('button', { name: 'New ticket' }));
   assert.equal(screen.queryByRole('button', { name: /Team members/ }), null);
   assert.equal(screen.queryByLabelText('Keep the conversation going'), null);
 });
 
-test('Agent can comment on another Agent’s ticket but cannot edit its properties', async () => {
-  await detail(agent, { assigneeId: admin.id, assigneeName: admin.name });
-  assert.equal((screen.getByLabelText('Status') as HTMLSelectElement).disabled, true);
-  assert.ok(screen.getByLabelText('Keep the conversation going'));
+test('Agent cannot open another teammate’s ticket in the details UI', async () => {
+  const state = fixture(agent);
+  state.tickets[0] = { ...sample, assigneeId: admin.id };
+  render(
+    <TicketDetail
+      id={sample.id}
+      user={agent}
+      members={[admin, agent]}
+      epoch={0}
+      slaSeconds={60}
+      close={noop}
+      refresh={noop}
+      notify={noop}
+    />,
+  );
+  await screen.findByRole('button', { name: 'Retry ticket' });
+  assert.equal(screen.queryByRole('heading', { name: sample.title }), null);
+  assert.equal(screen.queryByLabelText('Keep the conversation going'), null);
 });
 
 test('Agent can update an assigned ticket and sends its optimistic concurrency version', async () => {
@@ -296,7 +311,7 @@ test('a focus recheck switches workspaces without retaining the previous tenant�
   await act(async () => window.dispatchEvent(new Event('focus')));
   assert.ok(await screen.findByRole('button', { name: 'Orbit support request' }));
   assert.equal(screen.queryByRole('button', { name: sample.title }), null);
-  assert.equal(screen.queryByRole('button', { name: 'New ticket' }), null);
+  assert.ok(screen.getByRole('button', { name: 'New ticket' }));
 });
 
 test('startup connection errors offer a working retry and do not masquerade as logout', async () => {

@@ -20,6 +20,7 @@ export interface User {
 export interface Organization {
   id: string;
   name: string;
+  emailDomain?: string | null;
 }
 export type Assignee = Pick<User, 'id' | 'name' | 'role'>;
 export interface Ticket {

@@ -40,19 +40,33 @@ export const memberPaths = {
       operationId: 'addMember',
       summary: 'Add a member',
       description:
-        'An Admin sets the initial password. Organization identity comes from the session. Use a new email.',
+        'An Admin sets one initial password; the member can log in immediately. Send a local username without @. The server appends the pinned company email domain; organization identity comes from the session. For compatibility a full email is accepted only within that domain. Send exactly one of username or email.',
       parameters: [writeHeader],
       requestBody: body({
         type: 'object',
         additionalProperties: false,
-        required: ['name', 'email', 'password', 'role'],
+        required: ['name', 'password', 'role'],
+        oneOf: [{ required: ['username'] }, { required: ['email'] }],
+        example: {
+          name: 'Rahul Sharma',
+          username: 'rahul',
+          role: 'agent',
+          password: 'ChooseAUnique123!',
+        },
         properties: {
           name: { type: 'string', minLength: 2, maxLength: 80, example: 'Support Agent' },
+          username: {
+            type: 'string',
+            minLength: 1,
+            maxLength: 64,
+            pattern: '^[a-z0-9](?:[a-z0-9._+-]*[a-z0-9])?$',
+            example: 'rahul',
+          },
           email: {
             type: 'string',
             format: 'email',
             maxLength: 254,
-            example: 'agent@sliqdesk.test',
+            description: 'Legacy alternative to username. Must use the company domain.',
           },
           password: {
             type: 'string',

@@ -3,7 +3,7 @@
   "info": {
     "title": "SliqDesk API",
     "version": "1.0.0",
-    "description": "SliqDesk PostgreSQL backend: authentication, member management, tickets, comments, and live events. Execute Login here before authenticated operations. This same-origin page reuses the HttpOnly session cookie. JSON writes require X-Sliq-Request: 1, added automatically by this UI. Signup does not log in automatically."
+    "description": "SliqDesk PostgreSQL backend: authentication, member management, tickets, comments, and live events. Execute Login here before authenticated operations. This same-origin page reuses the HttpOnly session cookie. JSON writes require X-Sliq-Request: 1, added automatically by this UI. Signup does not log in automatically. Final requested permissions: Admins and Viewers create tickets; only Admins assign; Agents see only their assigned tickets; Viewers track all company tickets but cannot update or comment. Member usernames receive the company email suffix on the server."
   },
   "servers": [
     {
@@ -467,7 +467,7 @@
         ],
         "operationId": "addMember",
         "summary": "Add a member",
-        "description": "An Admin sets the initial password. Organization identity comes from the session. Use a new email.",
+        "description": "An Admin sets one initial password; the member can log in immediately. Send a local username without @. The server appends the pinned company email domain; organization identity comes from the session. For compatibility a full email is accepted only within that domain. Send exactly one of username or email.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SliqRequest"
@@ -482,10 +482,27 @@
                 "additionalProperties": false,
                 "required": [
                   "name",
-                  "email",
                   "password",
                   "role"
                 ],
+                "oneOf": [
+                  {
+                    "required": [
+                      "username"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "email"
+                    ]
+                  }
+                ],
+                "example": {
+                  "name": "Rahul Sharma",
+                  "username": "rahul",
+                  "role": "agent",
+                  "password": "ChooseAUnique123!"
+                },
                 "properties": {
                   "name": {
                     "type": "string",
@@ -493,11 +510,18 @@
                     "maxLength": 80,
                     "example": "Support Agent"
                   },
+                  "username": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9](?:[a-z0-9._+-]*[a-z0-9])?$",
+                    "example": "rahul"
+                  },
                   "email": {
                     "type": "string",
                     "format": "email",
                     "maxLength": 254,
-                    "example": "agent@sliqdesk.test"
+                    "description": "Legacy alternative to username. Must use the company domain."
                   },
                   "password": {
                     "type": "string",
@@ -1004,7 +1028,7 @@
         ],
         "operationId": "listTickets",
         "summary": "List and filter your organization’s tickets",
-        "description": "Overdue tickets are ordered first before pagination; newest creation time and ID break ties. Organization and all supplied filters still apply.",
+        "description": "Overdue tickets are ordered first before pagination; newest creation time and ID break ties. Organization and all supplied filters still apply. Agents see only currently assigned tickets; Admins and Viewers see all company tickets.",
         "parameters": [
           {
             "name": "page",
@@ -1145,7 +1169,7 @@
         ],
         "operationId": "createTicket",
         "summary": "Create an open ticket",
-        "description": "Admins and Agents can create tickets. Organization and creator come from the session.",
+        "description": "Only Admins and Viewers can create tickets. Viewer requests start unassigned; supplying an assignee as Viewer returns 403. Only Admins assign work. Organization and creator come from the session.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SliqRequest"
@@ -1453,6 +1477,7 @@
         ],
         "operationId": "getTicket",
         "summary": "View a ticket",
+        "description": "Admins and Viewers read all company tickets. Agents read only currently assigned tickets; inaccessible IDs return 404.",
         "parameters": [
           {
             "name": "id",
@@ -1528,7 +1553,7 @@
         ],
         "operationId": "updateTicket",
         "summary": "Update a ticket",
-        "description": "Admins can update any nonclosed ticket. Agents can edit priority/assignee on their own or unassigned tickets. Only Admins and the current assignee can change status: an Agent must claim an unassigned ticket in a separate update first. Once resolved, only an Admin may reopen or close the ticket. These are the requested stricter status rules. Transitions: open → in_progress/resolved; in_progress → open/resolved; resolved → open/closed. Closed tickets are read-only.",
+        "description": "Admins can update any nonclosed company ticket and manage assignments. Agents can update only tickets currently assigned to them and cannot reassign; other ticket IDs return 404. Viewers cannot update existing tickets. Once resolved, only an Admin can reopen or close. Transitions: open → in_progress/resolved; in_progress → open/resolved; resolved → open/closed. Closed tickets are immutable.",
         "parameters": [
           {
             "name": "id",
@@ -1695,6 +1720,7 @@
         ],
         "operationId": "listComments",
         "summary": "List ticket comments",
+        "description": "Uses ticket visibility rules. Agents cannot access comments on other or unassigned tickets.",
         "parameters": [
           {
             "name": "id",
@@ -1790,7 +1816,7 @@
         ],
         "operationId": "addComment",
         "summary": "Add a comment",
-        "description": "Admins and Agents can comment on any non-closed ticket in their organization.",
+        "description": "Admins can reply on nonclosed company tickets. Agents can reply only on their assigned nonclosed tickets. Viewers cannot comment.",
         "parameters": [
           {
             "name": "id",
@@ -1925,7 +1951,7 @@
         "summary": "Get recent activity, SLA alerts and a live cursor",
         "responses": {
           "200": {
-            "description": "Latest 50 events and 20 SLA alerts for your organization.",
+            "description": "Latest 50 permitted events and 20 permitted SLA alerts. Agents receive currently assigned ticket data only. Admins and Viewers receive company ticket data; membership events are Admin/self only.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2030,6 +2056,7 @@
         ],
         "operationId": "listEvents",
         "summary": "Read your organization’s event history",
+        "description": "Filtered by current role and assignment. A sparse result may advance nextCursor over hidden events; pass that cursor when resuming.",
         "parameters": [
           {
             "name": "after",
@@ -2123,7 +2150,7 @@
         ],
         "operationId": "streamEvents",
         "summary": "Receive live updates using Server-Sent Events",
-        "description": "Long-lived response. Test with EventSource or curl --no-buffer. Last-Event-ID takes precedence over after. Removed or expired sessions are disconnected.",
+        "description": "Long-lived response. Test with EventSource or curl --no-buffer. Last-Event-ID takes precedence over after. Removed or expired sessions are disconnected. Current role and assignment are checked on every poll. A former assignee receives ticket.access_changed with an empty payload and no title, rather than reassigned ticket data.",
         "parameters": [
           {
             "name": "after",
@@ -2284,6 +2311,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "emailDomain": {
+            "type": "string",
+            "nullable": true,
+            "example": "sliqdesk.test",
+            "description": "Pinned from the signup Admin email. A convenience suffix, not domain verification or the authorization boundary."
           }
         }
       },
@@ -2650,6 +2683,7 @@
             "enum": [
               "ticket.created",
               "ticket.updated",
+              "ticket.access_changed",
               "ticket.overdue",
               "comment.created",
               "members.changed"
@@ -2657,7 +2691,8 @@
           },
           "payload": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "ticket.access_changed contains an empty object and no ticket title/ID. It tells a former assignee to discard cached detail and refresh."
           },
           "createdAt": {
             "type": "string",

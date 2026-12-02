@@ -33,6 +33,9 @@ export async function initializeRealtimeSchema(client: PoolClient) {
           event_type := 'ticket.updated';
         END IF;
         event_payload := jsonb_build_object('ticketId', NEW.id);
+        IF TG_OP = 'UPDATE' AND NEW.assignee_id IS DISTINCT FROM OLD.assignee_id THEN
+          event_payload := event_payload || jsonb_build_object('previousAssigneeId', OLD.assignee_id);
+        END IF;
         IF event_type = 'ticket.overdue' THEN
           event_payload := event_payload || jsonb_build_object('priority', NEW.priority, 'overdueAt', NEW.overdue_at);
         END IF;

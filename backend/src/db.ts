@@ -50,6 +50,13 @@ export class Store {
         CREATE INDEX IF NOT EXISTS users_org ON users(org_id, removed_at);
         CREATE INDEX IF NOT EXISTS sessions_user ON sessions(org_id, user_id);
         CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+
+        ALTER TABLE organizations ADD COLUMN IF NOT EXISTS email_domain TEXT;
+        UPDATE organizations o SET email_domain = (
+          SELECT split_part(lower(u.email), '@', 2) FROM users u
+          WHERE u.org_id = o.id AND u.role = 'admin'
+          ORDER BY u.created_at, u.id LIMIT 1
+        ) WHERE o.email_domain IS NULL;
       `);
       await initializeTicketSchema(client);
       await initializeRealtimeSchema(client);

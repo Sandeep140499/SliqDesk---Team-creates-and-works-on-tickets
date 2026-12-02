@@ -13,6 +13,8 @@ export function Auth({ onLogin }: { onLogin: (session: Session) => void }) {
   const [error, setError] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [organizationName, setOrganizationName] = useState('');
+  const [organizationEdited, setOrganizationEdited] = useState(false);
   const [demoOrg, setDemoOrg] = useState('acme.test');
   const [demoRole, setDemoRole] = useState('admin');
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -109,6 +111,11 @@ export function Auth({ onLogin }: { onLogin: (session: Session) => void }) {
                   Organization name
                   <input
                     name="organizationName"
+                    value={organizationName}
+                    onChange={(e) => {
+                      setOrganizationEdited(true);
+                      setOrganizationName(e.target.value);
+                    }}
                     placeholder="Acme Studio"
                     minLength={2}
                     maxLength={80}
@@ -125,11 +132,23 @@ export function Auth({ onLogin }: { onLogin: (session: Session) => void }) {
                 type="email"
                 maxLength={254}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (signup && !organizationEdited) {
+                    const domain = e.target.value.trim().split('@')[1]?.toLowerCase() || '';
+                    setOrganizationName(domain);
+                  }
+                }}
                 required
                 autoComplete="email"
               />
             </label>
+            {signup && (
+              <p className="form-hint">
+                Your email domain becomes the company suffix for new members. The organization name
+                is suggested from it and can be edited.
+              </p>
+            )}
             <label>
               Password
               <input
@@ -162,6 +181,8 @@ export function Auth({ onLogin }: { onLogin: (session: Session) => void }) {
                 setError('');
                 setEmail('');
                 setPassword('');
+                setOrganizationName('');
+                setOrganizationEdited(false);
               }}
             >
               {signup ? 'Log in' : 'Create a workspace'}
