@@ -1,0 +1,233 @@
+{
+  "version": 3,
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "0dd2575c264a13dae7ffab44c35aa026005ff56e3f1f3c415cf18c00fcbb65ff"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "62f306a87c25b89f7c509f47f7fc8048c466b1bda3c5aa3f646e4e49b0872014"
+    },
+    {
+      "path": ".prettierrc.json",
+      "sha256": "f583ff6d8ba542b76af46c4c024a0941b77aee51133bb0f69ec6eb1fa613de7e"
+    },
+    {
+      "path": "MEMBER_ACCESS_UPDATE.md",
+      "sha256": "19c306341c2c2bd9f3a698f5e85bb920f3f109f337d18311f4c609ddd88ffc66"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c72109168f6bec1957fa453764a1c7ff609e02fcddc3fa069f8cb8a3747dc1b7"
+    },
+    {
+      "path": "TICKET_WORKFLOW_UPDATE.md",
+      "sha256": "29b878d5ebae8ca2b640c8ac4fa084269c0d7559f74919d18b0f3bd95bb7b953"
+    },
+    {
+      "path": "VERIFICATION.md",
+      "sha256": "a892073ee78f0174f6d638e596314c4da0a7120d6a760bbf3a7213b7e10ef681"
+    },
+    {
+      "path": "WINDOWS_UPDATE.md",
+      "sha256": "e206484ab3dc43e98b3592e577569ccf4e8d27fa299d8ea78e6d0a06800d0df3"
+    },
+    {
+      "path": "backend/SliqDesk.postman_collection.json",
+      "sha256": "7b03087828b73f0a60a889337221de673fe91a055b6755cdda0962df01efc3bb"
+    },
+    {
+      "path": "backend/openapi.json",
+      "sha256": "c5e3e775fdc0ca30b900d62c171f7ea8875e9a7b16542f1ef246af8ce51deee2"
+    },
+    {
+      "path": "backend/src/members-documentation.ts",
+      "sha256": "0c666e0f3451575bb4a3ee5fab08994a0c7af85be999dc0181b6f149c337ff35"
+    },
+    {
+      "path": "backend/src/members-routes.ts",
+      "sha256": "c07b48eed8bdbc9ed2357abbacd3d50887dd1f0c563dca8d01119faf6473cf42"
+    },
+    {
+      "path": "backend/src/ticket-documentation.ts",
+      "sha256": "8e69d491da4aaa0b36c6948695051710521e8b7002c4ff8a42dae1f3e898cd8a"
+    },
+    {
+      "path": "backend/src/ticket-routes.ts",
+      "sha256": "db442729a8b294df6354b23384ec074ba47663d005be0ae121b63d4e93c48d34"
+    },
+    {
+      "path": "backend/src/ticket-schema.ts",
+      "sha256": "3b2c8fa767e86e62ae0cfabaf8bda9430493a37112f5b895a37148f961e99c8b"
+    },
+    {
+      "path": "backend/tests/member-access.test.ts",
+      "sha256": "1499fbeda677f9a276f4caf2d15b1c6b1a067e2de2fa72e92c4a0411d8fcda3c"
+    },
+    {
+      "path": "backend/tests/tickets.test.ts",
+      "sha256": "bfdf1775a28fee2c78851179047c6a7969ed0bcdfbdcf7933912c7c6eb7ca68f"
+    },
+    {
+      "path": "backend/tests/workflow.test.ts",
+      "sha256": "51a198ae081cbdabc8bad1820eb2560d570fe3e34ddc25c1580319584e48aeba"
+    },
+    {
+      "path": "client/.dockerignore",
+      "sha256": "e553c92c2a1be8476533d21d149b3cd8634c4f942ff93591d6fa5519f0918b8b"
+    },
+    {
+      "path": "client/.env.example",
+      "sha256": "22f19530ba5be1032dd0bf275e27fd0d6ab96d5a3a8789108bec3885c48327db"
+    },
+    {
+      "path": "client/.gitignore",
+      "sha256": "28c5cefa5ad87f7116a693595c9cdae71e79d5f150f5dc23647b0ffce670fd88"
+    },
+    {
+      "path": "client/.prettierignore",
+      "sha256": "c8343414d998a96a208b629dfafd927e80b009d3617d37bbc5b680e461220967"
+    },
+    {
+      "path": "client/.prettierrc.json",
+      "sha256": "f583ff6d8ba542b76af46c4c024a0941b77aee51133bb0f69ec6eb1fa613de7e"
+    },
+    {
+      "path": "client/Dockerfile",
+      "sha256": "c6e6f169ecd359049758f92d51dacba022247a6888178f709e98d478fcab16eb"
+    },
+    {
+      "path": "client/README.md",
+      "sha256": "7b2dbb375e5872218ab5e93eeea590e284fae090ed32711a1dfd8c7c8c6d6d22"
+    },
+    {
+      "path": "client/client-files.json",
+      "sha256": "8ffbcb16c51faf3c69531db17efa7a87da190d4ea3b0048c21515a787403ef2f"
+    },
+    {
+      "path": "client/eslint.config.js",
+      "sha256": "5e98ab0c4cd1d2402d76b5adedc0ff2a927d4486caf0c451599533e4d377e264"
+    },
+    {
+      "path": "client/index.html",
+      "sha256": "9e05e87dd5616d401d22e9a38f87f9c7d9a30ac7c9e384b0cb2e09033937f323"
+    },
+    {
+      "path": "client/nginx.conf",
+      "sha256": "3cd69cf6aed63305b143908c2f7cbb297d05f961b36e7018a1e9f7638eb0a980"
+    },
+    {
+      "path": "client/package-lock.json",
+      "sha256": "7e65bc24cdd5457bd79ecf90ab961f4adf5119c5de05ba70da418fa9ac863b20"
+    },
+    {
+      "path": "client/package.json",
+      "sha256": "ac72ee74a65f8be66d45f7e079d9a2e7a2aeba69b71f07ec39be88b20a5b524c"
+    },
+    {
+      "path": "client/public/favicon.svg",
+      "sha256": "4b5ebc69370ff7af503f97bd526fa341af824376d4867c155acff2883bbf1900"
+    },
+    {
+      "path": "client/scripts/check-files.mjs",
+      "sha256": "403cc66c44c0ac14ae1e6c82232fe4b82390a768286b0a9ba4f4004dd308a82a"
+    },
+    {
+      "path": "client/scripts/check-ui-connection.mjs",
+      "sha256": "0e1815619fcc82fc5f50f4ca24db1b0251f971c9bbecdd46ec3e12d36422a004"
+    },
+    {
+      "path": "client/src/App.tsx",
+      "sha256": "64368353764319a7e2e00468cf1cbbec4ff32e8aade386c37564bb0f12633b16"
+    },
+    {
+      "path": "client/src/Auth.tsx",
+      "sha256": "ba768ee95431ca6726bd27cf8dc50e847268bb119412d33097ffa4d2a96f072f"
+    },
+    {
+      "path": "client/src/Team.tsx",
+      "sha256": "56aeba3ae728266d77cfe887f6088f56da06aad9ac1d87bc15a969db40394020"
+    },
+    {
+      "path": "client/src/TicketDetail.tsx",
+      "sha256": "0a2b86e600b9982df40aee81122cd049a6d55437c0a88f56d6220c5002435412"
+    },
+    {
+      "path": "client/src/api.ts",
+      "sha256": "847439aebddf56236ca2f07413a32bcdb72312bd741dfbd59139bf96a3019027"
+    },
+    {
+      "path": "client/src/components.tsx",
+      "sha256": "c4378b4fd9c1b9b97f4face56aa9480348e4aef67ee616d42561f618e04f0825"
+    },
+    {
+      "path": "client/src/forms.tsx",
+      "sha256": "d50860c0c8b78f74dc0d2c40ee668a56a3b57814b7f975fb7cd381015b5129e2"
+    },
+    {
+      "path": "client/src/main.tsx",
+      "sha256": "18896938b13e3f9df0edfab4f8705ef9fc9ebefb540829d3d255210eae9664c5"
+    },
+    {
+      "path": "client/src/styles.css",
+      "sha256": "b8fbe1be6373493cdfaee04105f240026f29467091896ca13fa2015d2dbf2d36"
+    },
+    {
+      "path": "client/src/types.ts",
+      "sha256": "9de18cc588d1b8740c8fac6b41cfedb2c31d96f0df98187effe0a12b4870b3aa"
+    },
+    {
+      "path": "client/tests/api.test.ts",
+      "sha256": "0633f326034fb70756d3f0716fef943f83d2006609fa3f5c4cf5c649b2e33175"
+    },
+    {
+      "path": "client/tests/helpers/dom.ts",
+      "sha256": "7441a91b0d508eeab1ce0c16794ba92302744b4b550afc79dffe38848f9cea46"
+    },
+    {
+      "path": "client/tests/helpers/fixture.ts",
+      "sha256": "b6dba90c7420c4c12e0b3bcb11fac199b01962ad7df26a31258880a5cc9e261c"
+    },
+    {
+      "path": "client/tests/integration/member-first-login.tsx",
+      "sha256": "d3c2afa440f24cb4d801a880e43ba463afa5c3dd454739c6a2e4f50239880061"
+    },
+    {
+      "path": "client/tests/member-access.test.tsx",
+      "sha256": "91ab8d0e54533e01608cca2db13d3b643b2a9f5c567a59379bdfc7971cd67823"
+    },
+    {
+      "path": "client/tests/ui.test.tsx",
+      "sha256": "771faf178c3bf5a6857efe84d7b92585a0b5e8b45dee88050d78b87d33c922ef"
+    },
+    {
+      "path": "client/tests/workflow.test.tsx",
+      "sha256": "12dfe4c4c819c58b63f4668ae85ea6ace607a2fee039e2ca3e0abda5b1a279b3"
+    },
+    {
+      "path": "client/tsconfig.json",
+      "sha256": "7df83f50456e786ce89dfca133d571159c9615cbf12a7ff7ac4466c6b1a047d2"
+    },
+    {
+      "path": "client/vite.config.ts",
+      "sha256": "8efe005867c0febb5f2f51d75e61f0e588244a02130c1c0e64e0569081ae9530"
+    },
+    {
+      "path": "compose.yaml",
+      "sha256": "7a56fb3cd3974ce5e7c75df2cd42ab300d5648b1abcf2fbc45042aa62cde5cc7"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "22253b9a0dd9fcde2a522292e1f8e955e7cfb88287e7c9d1bd45019afb27a5cd"
+    },
+    {
+      "path": "package.json",
+      "sha256": "695308e1cc5e33670ecc494f7ea1d5f630f2a87f01033a5d2089d4bc60fc01ea"
+    },
+    {
+      "path": "scripts/check-project.mjs",
+      "sha256": "0550befd50b34675bc4452e54ee8a0978ce52fe2b11d7a71bf859d2de293e469"
+    }
+  ]
+}

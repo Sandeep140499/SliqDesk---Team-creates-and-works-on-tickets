@@ -1,0 +1,90 @@
+x-backend: &backend
+  image: sliqdesk-backend:local
+  build:
+    context: ./backend
+  init: true
+  environment: &backend-environment
+    PORT: '3001'
+    DATABASE_URL: postgresql://sliqdesk:sliqdesk_dev_password@db:5432/sliqdesk
+    COOKIE_SECURE: 'false'
+    SLA_TIMEOUT_SECONDS: ${SLA_TIMEOUT_SECONDS:-60}
+    SLA_POLL_INTERVAL_MS: ${SLA_POLL_INTERVAL_MS:-5000}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sliqdesk
+      POSTGRES_USER: sliqdesk
+      POSTGRES_PASSWORD: sliqdesk_dev_password
+    ports:
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432'
+    volumes:
+      - sliqdesk-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sliqdesk -d sliqdesk']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  setup:
+    <<: *backend
+    command: ['node', 'dist/setup.js']
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *backend-environment
+      SEED_DEMO: ${SEED_DEMO:-true}
+    restart: 'no'
+
+  api:
+    <<: *backend
+    command: ['node', 'dist/index.js']
+    ports:
+      - '127.0.0.1:${API_HOST_PORT:-3001}:3001'
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  worker:
+    <<: *backend
+    command: ['node', 'dist/worker.js']
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+    ports:
+      - '127.0.0.1:${CLIENT_HOST_PORT:-8080}:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1/']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  sliqdesk-postgres:

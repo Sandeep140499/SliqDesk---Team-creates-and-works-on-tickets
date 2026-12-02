@@ -1,0 +1,612 @@
+{
+  "info": {
+    "name": "SliqDesk PostgreSQL Full Stack",
+    "description": "Start with Login. Postman keeps the HttpOnly session cookie in its cookie jar. Switch email/password variables to test roles and organizations. Ticket/member creation captures IDs for subsequent requests. Demo writes affect only your local database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "admin@acme.test",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "SliqDesk123!",
+      "type": "string"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "memberId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "updatedAt",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cursor",
+      "value": "0",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health and authentication",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/health",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "The cookie jar saves sliq_session. The response never returns the raw token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"Login succeeds\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create a new workspace",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/signup",
+            "description": "Signup creates a separate organization and Admin; log in separately to use it.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Admin\",\n  \"organizationName\": \"New Demo Workspace\",\n  \"email\": \"new-admin-{{$timestamp}}@sliqdesk.test\",\n  \"password\": \"SliqDesk123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Tickets and comments",
+      "item": [
+        {
+          "name": "List tickets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets?page=1&limit=8",
+            "description": "Overdue first before pagination, within organization and supplied filters."
+          },
+          "response": []
+        },
+        {
+          "name": "Filter and search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets?status=open&priority=high&search=checkout&page=1&limit=8",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "SLA breaches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets?overdue=true&page=1&limit=8",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Assignment directory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/assignees",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboard counts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/stats",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Checkout needs investigation\",\n  \"description\": \"A customer cannot complete checkout. Please investigate.\",\n  \"priority\": \"high\",\n  \"assigneeId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) { const t = pm.response.json().ticket; pm.collectionVariables.set(\"ticketId\", t.id); pm.collectionVariables.set(\"updatedAt\", t.updatedAt); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ticket details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"updatedAt\", pm.response.json().ticket.updatedAt);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update ticket",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/{{ticketId}}",
+            "description": "Open/in_progress status: Admin or current assignee. Resolved status: Admin-only reopen/close. Closed tickets are immutable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\",\n  \"expectedUpdatedAt\": \"{{updatedAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"updatedAt\", pm.response.json().ticket.updatedAt);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List comments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments?page=1&limit=20",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Add comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/tickets/{{ticketId}}/comments",
+            "description": "After adding a comment, reload Ticket details before another timestamp-checked update.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"We are investigating this report now.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Members (Admin)",
+      "item": [
+        {
+          "name": "List members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/members",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Add member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/members",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Agent\",\n  \"email\": \"agent-{{$timestamp}}@sliqdesk.test\",\n  \"password\": \"SliqDesk123!\",\n  \"role\": \"agent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"memberId\", pm.response.json().member.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change member role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/members/{{memberId}}/role",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"viewer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset member password (revokes sessions)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/members/{{memberId}}/password",
+            "description": "Admin only, same organization, another active member. Returns 204 and revokes existing sessions.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"SliqDesk123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove member",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/members/{{memberId}}",
+            "description": "Bodyless DELETE retains the required write header. Member access is revoked; historical records remain."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Events and live updates",
+      "item": [
+        {
+          "name": "Recent activity and alerts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/events/recent",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"cursor\", pm.response.json().cursor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replay event history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/events?after=0&limit=50",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Live SSE stream",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/events/stream?after={{cursor}}",
+            "description": "Long-running Server-Sent Events request. Make a change in another session; stop this request when finished."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. End session",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm signed out (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sliq-Request",
+                "value": "1"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
