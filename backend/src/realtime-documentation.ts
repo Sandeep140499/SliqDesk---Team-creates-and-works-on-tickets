@@ -20,12 +20,18 @@ export const realtimeSchemas = {
         enum: [
           'ticket.created',
           'ticket.updated',
+          'ticket.access_changed',
           'ticket.overdue',
           'comment.created',
           'members.changed',
         ],
       },
-      payload: { type: 'object', additionalProperties: true },
+      payload: {
+        type: 'object',
+        additionalProperties: true,
+        description:
+          'ticket.access_changed contains an empty object and no ticket title/ID. It tells a former assignee to discard cached detail and refresh.',
+      },
       createdAt: { type: 'string', format: 'date-time' },
     },
   },
@@ -38,39 +44,42 @@ export const realtimePaths = {
       operationId: 'getRecentActivity',
       summary: 'Get recent activity, SLA alerts and a live cursor',
       responses: {
-        '200': response('Latest 50 events and 20 SLA alerts for your organization.', {
-          type: 'object',
-          required: ['events', 'notifications', 'cursor'],
-          properties: {
-            events: {
-              type: 'array',
-              items: {
-                allOf: [
-                  ref('EventRecord'),
-                  {
-                    type: 'object',
-                    properties: { ticketTitle: { type: 'string', nullable: true } },
-                  },
-                ],
+        '200': response(
+          'Latest 50 permitted events and 20 permitted SLA alerts. Agents receive currently assigned ticket data only. Admins and Viewers receive company ticket data; membership events are Admin/self only.',
+          {
+            type: 'object',
+            required: ['events', 'notifications', 'cursor'],
+            properties: {
+              events: {
+                type: 'array',
+                items: {
+                  allOf: [
+                    ref('EventRecord'),
+                    {
+                      type: 'object',
+                      properties: { ticketTitle: { type: 'string', nullable: true } },
+                    },
+                  ],
+                },
               },
-            },
-            cursor: { type: 'string' },
-            notifications: {
-              type: 'array',
-              items: {
-                type: 'object',
-                required: ['id', 'ticketId', 'title', 'priority', 'createdAt'],
-                properties: {
-                  id: { type: 'string' },
-                  ticketId: { type: 'string', format: 'uuid' },
-                  title: { type: 'string' },
-                  priority: { type: 'string' },
-                  createdAt: { type: 'string', format: 'date-time' },
+              cursor: { type: 'string' },
+              notifications: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  required: ['id', 'ticketId', 'title', 'priority', 'createdAt'],
+                  properties: {
+                    id: { type: 'string' },
+                    ticketId: { type: 'string', format: 'uuid' },
+                    title: { type: 'string' },
+                    priority: { type: 'string' },
+                    createdAt: { type: 'string', format: 'date-time' },
+                  },
                 },
               },
             },
           },
-        }),
+        ),
         '401': errors['401'],
         '500': errors['500'],
       },
@@ -82,6 +91,8 @@ export const realtimePaths = {
       security,
       operationId: 'listEvents',
       summary: 'Read your organization’s event history',
+      description:
+        'Filtered by current role and assignment. A sparse result may advance nextCursor over hidden events; pass that cursor when resuming.',
       parameters: [
         { name: 'after', in: 'query', schema: cursor },
         {
@@ -112,7 +123,7 @@ export const realtimePaths = {
       operationId: 'streamEvents',
       summary: 'Receive live updates using Server-Sent Events',
       description:
-        'Long-lived response. Test with EventSource or curl --no-buffer. Last-Event-ID takes precedence over after. Removed or expired sessions are disconnected.',
+        'Long-lived response. Test with EventSource or curl --no-buffer. Last-Event-ID takes precedence over after. Removed or expired sessions are disconnected. Current role and assignment are checked on every poll. A former assignee receives ticket.access_changed with an empty payload and no title, rather than reassigned ticket data.',
       parameters: [
         { name: 'after', in: 'query', schema: cursor },
         {

@@ -7,10 +7,12 @@ export function NewTicket({
   close,
   members,
   done,
+  allowAssignment = true,
 }: {
   close: () => void;
   members: Assignee[];
   done: (id: string) => void;
+  allowAssignment?: boolean;
 }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,7 +26,7 @@ export function NewTicket({
         title: form.get('title'),
         description: form.get('description'),
         priority: form.get('priority'),
-        assigneeId: form.get('assigneeId') || null,
+        assigneeId: allowAssignment ? form.get('assigneeId') || null : null,
       });
       done(result.ticket.id);
     } catch (error) {
@@ -72,18 +74,26 @@ export function NewTicket({
               ))}
             </select>
           </label>
-          <label>
-            Assign to
-            <select name="assigneeId">
-              <option value="">Unassigned</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          {allowAssignment && (
+            <label>
+              Assign to
+              <select name="assigneeId">
+                <option value="">Unassigned</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
+        {!allowAssignment && (
+          <p className="form-hint">
+            Your ticket starts unassigned. An Admin will assign it to the right teammate. You can
+            track its status in the company inbox.
+          </p>
+        )}
         {error && (
           <div className="form-error" role="alert">
             {error}
@@ -101,16 +111,31 @@ export function NewTicket({
     </Modal>
   );
 }
-export function NewMember({ close, done }: { close: () => void; done: () => void }) {
+export function NewMember({
+  close,
+  done,
+  organizationDomain,
+}: {
+  close: () => void;
+  done: () => void;
+  organizationDomain: string;
+}) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [username, setUsername] = useState('');
+  const [usernameEdited, setUsernameEdited] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setBusy(true);
     setError('');
     try {
-      await api('/members', 'POST', Object.fromEntries(form));
+      await api('/members', 'POST', {
+        name: form.get('name'),
+        username: form.get('username'),
+        password: form.get('password'),
+        role: form.get('role'),
+      });
       done();
     } catch (error) {
       setError(errorMessage(error));
@@ -134,19 +159,47 @@ export function NewMember({ close, done }: { close: () => void; done: () => void
             maxLength={80}
             placeholder="Jamie Chen"
             autoComplete="off"
+            onChange={(e) => {
+              if (!usernameEdited)
+                setUsername(
+                  e.target.value
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '.')
+                    .replace(/^\.+|\.+$/g, '')
+                    .slice(0, 64),
+                );
+            }}
           />
         </label>
         <label>
-          Email address
-          <input
-            name="email"
-            type="email"
-            maxLength={254}
-            required
-            placeholder="jamie@yourcompany.com"
-            autoComplete="off"
-          />
+          Username
+          <span className="email-composer">
+            <input
+              aria-label="Username"
+              name="username"
+              value={username}
+              onChange={(e) => {
+                setUsernameEdited(true);
+                setUsername(e.target.value.toLowerCase());
+              }}
+              maxLength={64}
+              required
+              pattern="[a-z0-9]([a-z0-9._+\-]*[a-z0-9])?"
+              placeholder="jamie"
+              autoComplete="off"
+              aria-describedby="member-email-preview"
+            />
+            <span className="email-suffix">@{organizationDomain}</span>
+          </span>
         </label>
+        <p className="form-hint" id="member-email-preview">
+          Login email:{' '}
+          <strong>
+            {username || 'username'}@{organizationDomain}
+          </strong>
+          . Enter only the username; the company domain is added automatically.
+        </p>
         <div className="form-row">
           <label>
             Role
@@ -173,8 +226,8 @@ export function NewMember({ close, done }: { close: () => void; done: () => void
         </div>
         <p className="form-hint">
           The member can log in immediately with this email and initial password. No second setup
-          step is required. Admins manage the team; Agents work on tickets; Viewers read
-          conversations.
+          step is required. Admins manage the team; Agents work on assigned tickets; Viewers create
+          requests and track company tickets.
         </p>
         {error && (
           <div className="form-error" role="alert">

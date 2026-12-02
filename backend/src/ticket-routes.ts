@@ -104,16 +104,14 @@ export function createTicketsRouter(store: Store) {
       );
       const actor = result.rows[0];
       if (!actor) throw new TicketError(401, 'UNAUTHENTICATED', 'Please log in to continue.');
-      if (actor.role === 'viewer')
-        throw new TicketError(403, 'FORBIDDEN', 'Viewers cannot change tickets or add comments.');
       return work(client, actor);
     });
   }
 
-  async function findTicket(client: PoolClient, orgId: string, id: string) {
+  async function findTicket(client: PoolClient, actor: User, id: string) {
     const result = await client.query<Ticket>(
-      `SELECT ${ticketColumns} FROM tickets t WHERE t.id = $1 AND t.org_id = $2 FOR UPDATE`,
-      [id, orgId],
+      `SELECT ${ticketColumns} FROM tickets t WHERE t.id = $1 AND t.org_id = $2 AND ($3::boolean OR t.assignee_id = $4) FOR UPDATE`,
+      [id, actor.orgId, actor.role !== 'agent', actor.id],
     );
     if (!result.rows[0]) throw new TicketError(404, 'TICKET_NOT_FOUND', 'Ticket not found.');
     return result.rows[0];
@@ -143,6 +141,10 @@ export function createTicketsRouter(store: Store) {
     const input = listSchema.parse(req.query);
     const values: unknown[] = [actor.orgId];
     const conditions = ['t.org_id = $1'];
+    if (actor.role === 'agent') {
+      values.push(actor.id);
+      conditions.push(`t.assignee_id = $${values.length}`);
+    }
     function parameter(value: unknown) {
       values.push(value);
       return `$${values.length}`;
@@ -173,7 +175,11 @@ export function createTicketsRouter(store: Store) {
 
   router.post('/', async (req, res) => {
     const ticket = await withWriter(req, async (client, actor) => {
+      if (actor.role === 'agent')
+        throw new TicketError(403, 'FORBIDDEN', 'Only Admins and Viewers can create tickets.');
       const input = createSchema.parse(req.body);
+      if (actor.role === 'viewer' && input.assigneeId != null)
+        throw new TicketError(403, 'ASSIGNMENT_FORBIDDEN', 'An Admin will assign the ticket.');
       const assigneeId = input.assigneeId ?? null;
       await validateAssignee(client, actor.orgId, assigneeId);
       return (
@@ -213,9 +219,10 @@ export function createTicketsRouter(store: Store) {
         COUNT(*) FILTER (WHERE status = 'closed')::int AS closed,
         COUNT(*) FILTER (WHERE overdue = TRUE)::int AS overdue,
         COUNT(*) FILTER (WHERE assignee_id = $2)::int AS mine
-       FROM tickets WHERE org_id = $1`,
+       FROM tickets WHERE org_id = $1 AND ($3::boolean OR assignee_id = $2)`,
       actor.orgId,
       actor.id,
+      actor.role !== 'agent',
     );
     res.json({ ...stats, responseTargetSeconds: readSlaSettings().timeoutSeconds });
   });
@@ -223,8 +230,10 @@ export function createTicketsRouter(store: Store) {
   router.get('/assignees', async (req, res) => {
     const actor = await requireUser(req);
     const assignees = await store.all<{ id: string; name: string; role: 'admin' | 'agent' }>(
-      "SELECT id, name, role FROM users WHERE org_id = $1 AND removed_at IS NULL AND role IN ('admin', 'agent') ORDER BY name, id",
+      "SELECT id, name, role FROM users WHERE org_id = $1 AND removed_at IS NULL AND role IN ('admin', 'agent') AND ($2::boolean OR id = $3) ORDER BY name, id",
       actor.orgId,
+      actor.role !== 'agent',
+      actor.id,
     );
     res.json({ assignees });
   });
@@ -233,9 +242,11 @@ export function createTicketsRouter(store: Store) {
     const actor = await requireUser(req);
     const id = z.uuid().parse(req.params.id);
     const ticket = await store.get<Ticket>(
-      `SELECT ${ticketColumns} FROM tickets t WHERE t.id = $1 AND t.org_id = $2`,
+      `SELECT ${ticketColumns} FROM tickets t WHERE t.id = $1 AND t.org_id = $2 AND ($3::boolean OR t.assignee_id = $4)`,
       id,
       actor.orgId,
+      actor.role !== 'agent',
+      actor.id,
     );
     if (!ticket) throw new TicketError(404, 'TICKET_NOT_FOUND', 'Ticket not found.');
     res.json({ ticket });
@@ -243,20 +254,25 @@ export function createTicketsRouter(store: Store) {
 
   router.patch('/:id', async (req, res) => {
     const ticket = await withWriter(req, async (client, actor) => {
-      const id = z.uuid().parse(req.params.id);
-      const input = updateSchema.parse(req.body);
-      const existing = await findTicket(client, actor.orgId, id);
-      if (
-        actor.role === 'agent' &&
-        existing.assigneeId !== null &&
-        existing.assigneeId !== actor.id
-      ) {
+      if (actor.role === 'viewer')
         throw new TicketError(
           403,
-          'TICKET_FORBIDDEN',
-          'Agents can update their assigned tickets or unassigned tickets.',
+          'FORBIDDEN',
+          'Viewers can create and read tickets but cannot update them.',
         );
-      }
+      const id = z.uuid().parse(req.params.id);
+      const input = updateSchema.parse(req.body);
+      const existing = await findTicket(client, actor, id);
+      if (
+        actor.role !== 'admin' &&
+        input.assigneeId !== undefined &&
+        input.assigneeId !== existing.assigneeId
+      )
+        throw new TicketError(
+          403,
+          'ASSIGNMENT_FORBIDDEN',
+          'Only Admins can change ticket assignments.',
+        );
       assertOpenForChanges(existing);
       if (
         existing.status === 'resolved' &&
@@ -332,33 +348,44 @@ export function createTicketsRouter(store: Store) {
     const id = z.uuid().parse(req.params.id);
     const input = paginationSchema.parse(req.query);
     const ticket = await store.get<{ id: string }>(
-      'SELECT id FROM tickets WHERE id = $1 AND org_id = $2',
+      'SELECT id FROM tickets WHERE id = $1 AND org_id = $2 AND ($3::boolean OR assignee_id = $4)',
       id,
       actor.orgId,
+      actor.role !== 'agent',
+      actor.id,
     );
     if (!ticket) throw new TicketError(404, 'TICKET_NOT_FOUND', 'Ticket not found.');
     const count = await store.get<{ total: number }>(
-      'SELECT COUNT(*)::int AS total FROM comments WHERE ticket_id = $1 AND org_id = $2',
+      `SELECT COUNT(*)::int AS total FROM comments c WHERE ticket_id = $1 AND org_id = $2
+       AND EXISTS (SELECT 1 FROM tickets t WHERE t.id=c.ticket_id AND t.org_id=c.org_id AND ($3::boolean OR t.assignee_id=$4))`,
       id,
       actor.orgId,
+      actor.role !== 'agent',
+      actor.id,
     );
     const comments = await store.all<TicketComment>(
       `SELECT ${commentColumns}, u.name AS "authorName" FROM comments c
        JOIN users u ON u.id = c.author_id AND u.org_id = c.org_id
-       WHERE c.ticket_id = $1 AND c.org_id = $2 ORDER BY c.created_at, c.id LIMIT $3 OFFSET $4`,
+       WHERE c.ticket_id = $1 AND c.org_id = $2
+         AND EXISTS (SELECT 1 FROM tickets t WHERE t.id=c.ticket_id AND t.org_id=c.org_id AND ($5::boolean OR t.assignee_id=$6))
+       ORDER BY c.created_at, c.id LIMIT $3 OFFSET $4`,
       id,
       actor.orgId,
       input.limit,
       (input.page - 1) * input.limit,
+      actor.role !== 'agent',
+      actor.id,
     );
     res.json({ comments, pagination: pagination(input.page, input.limit, count!.total) });
   });
 
   router.post('/:id/comments', async (req, res) => {
     const comment = await withWriter(req, async (client, actor) => {
+      if (actor.role === 'viewer')
+        throw new TicketError(403, 'FORBIDDEN', 'Viewers cannot add comments.');
       const id = z.uuid().parse(req.params.id);
       const input = commentSchema.parse(req.body);
-      assertOpenForChanges(await findTicket(client, actor.orgId, id));
+      assertOpenForChanges(await findTicket(client, actor, id));
       const created = (
         await client.query<Omit<TicketComment, 'authorName'>>(
           `INSERT INTO comments AS c (id, org_id, ticket_id, author_id, author_role, body)

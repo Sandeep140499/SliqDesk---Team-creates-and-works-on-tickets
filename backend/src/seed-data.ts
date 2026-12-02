@@ -74,7 +74,11 @@ export async function seedDemoData(store: Store) {
           status: 'skipped' as const,
           reason: 'A reserved demo ID/email already exists; existing records were retained.',
         };
-      await client.query('INSERT INTO organizations(id, name) VALUES ($1, $2)', [org.id, org.name]);
+      await client.query('INSERT INTO organizations(id, name, email_domain) VALUES ($1, $2, $3)', [
+        org.id,
+        org.name,
+        org.domain,
+      ]);
       for (const user of users)
         await client.query(
           'INSERT INTO users(id, org_id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, $5, $6)',

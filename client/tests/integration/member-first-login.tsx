@@ -47,11 +47,12 @@ try {
   for (const role of ['agent', 'viewer'] as const) {
     const owner = await login('admin@acme.test', 'SliqDesk123!');
     assert.equal(owner.user.role, 'admin');
-    const email = `${role}-${randomBytes(5).toString('hex')}@first-login.test`;
+    const email = `${role}-${randomBytes(5).toString('hex')}@acme.test`;
     const password = role === 'agent' ? 'UiAgent123!' : 'UiViewer123!';
     let created = false;
     render(
       <NewMember
+        organizationDomain="acme.test"
         close={() => {}}
         done={() => {
           created = true;
@@ -59,7 +60,7 @@ try {
       />,
     );
     input('Full name', `UI ${role}`);
-    input('Email address', email);
+    input('Username', email.split('@')[0]);
     input('Role', role);
     input('Initial password', password);
     fireEvent.click(screen.getByRole('button', { name: 'Add member' }));

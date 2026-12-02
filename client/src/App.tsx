@@ -109,7 +109,7 @@ export default function App() {
   if (!session) return <Auth onLogin={setSession} />;
   return (
     <Workspace
-      key={`${session.organization.id}:${session.user.id}`}
+      key={`${session.organization.id}:${session.user.id}:${session.user.role}`}
       session={session}
       setSession={setSession}
       expire={expire}
@@ -215,6 +215,14 @@ function Workspace({
             }
             if (event.orgId !== orgId || seen.has(event.id)) return;
             seen.add(event.id);
+            if (event.type === 'ticket.access_changed') {
+              setSelectedId(null);
+              setActivity([]);
+              setAlerts([]);
+              setToast('Your ticket assignments changed. The inbox has been refreshed.');
+              scheduleRefresh();
+              return;
+            }
             if (seen.size > 500) seen.delete(seen.values().next().value!);
             setActivity((previous) =>
               [event, ...previous.filter((item) => item.id !== event.id)].slice(0, 50),
@@ -240,6 +248,7 @@ function Workspace({
           for (const type of [
             'ticket.created',
             'ticket.updated',
+            'ticket.access_changed',
             'ticket.overdue',
             'comment.created',
             'members.changed',
@@ -407,7 +416,9 @@ function Workspace({
             ? 'Team members'
             : view === 'activity'
               ? 'Workspace activity'
-              : 'All tickets';
+              : user.role === 'agent'
+                ? 'My assigned tickets'
+                : 'All tickets';
   const writers = assignees;
   const filters = Boolean(status || priority || assignee || search);
   return (
@@ -418,7 +429,7 @@ function Workspace({
           <span className="workspace-mark">{initials(organization.name)}</span>
           <div>
             <strong>{organization.name}</strong>
-            <span>Team workspace</span>
+            <span>{organization.emailDomain || user.email.split('@')[1]}</span>
           </div>
           <ShieldCheck size={16} />
         </div>
@@ -436,7 +447,8 @@ function Workspace({
             onClick={() => navigate('tickets')}
           >
             <Inbox size={18} />
-            All tickets<span>{stats?.total ?? '–'}</span>
+            {user.role === 'agent' ? 'My assigned tickets' : 'All tickets'}
+            <span>{stats?.total ?? '–'}</span>
           </button>
           {user.role !== 'viewer' && (
             <button className={view === 'mine' ? 'active' : ''} onClick={() => navigate('mine')}>
@@ -589,8 +601,8 @@ function Workspace({
                   ? user.role === 'admin'
                     ? `${user.name}, manage your team and every workspace ticket.`
                     : user.role === 'agent'
-                      ? `${user.name}, your assigned tickets are below. Open All tickets to browse the workspace. Only Admins and current assignees can change status.`
-                      : `${user.name}, follow your workspace's tickets, comments and live alerts. Your access is read-only.`
+                      ? `${user.name}, only tickets assigned to you appear here. Work on your assigned tickets; an Admin manages assignments.`
+                      : `${user.name}, create requests and follow every company ticket and its status. An Admin assigns the work.`
                   : view === 'members'
                     ? 'Good support starts with a great team. Manage yours here.'
                     : view === 'activity'
@@ -610,7 +622,7 @@ function Workspace({
             ) : (
               view !== 'activity' &&
               view !== 'members' &&
-              user.role !== 'viewer' && (
+              user.role !== 'agent' && (
                 <button className="button primary" onClick={() => setModal('ticket')}>
                   <Plus size={17} />
                   New ticket
@@ -637,8 +649,7 @@ function Workspace({
                     },
                   },
                   {
-                    label:
-                      view === 'dashboard' && user.role === 'agent' ? 'Workspace open' : 'Open',
+                    label: user.role === 'agent' ? 'Assigned open' : 'Open',
                     value: stats?.open,
                     icon: Inbox,
                     color: 'blue',
@@ -649,10 +660,7 @@ function Workspace({
                     },
                   },
                   {
-                    label:
-                      view === 'dashboard' && user.role === 'agent'
-                        ? 'Workspace in progress'
-                        : 'In progress',
+                    label: user.role === 'agent' ? 'Assigned in progress' : 'In progress',
                     value: stats?.in_progress,
                     icon: Clock3,
                     color: 'amber',
@@ -663,10 +671,7 @@ function Workspace({
                     },
                   },
                   {
-                    label:
-                      view === 'dashboard' && user.role === 'agent'
-                        ? 'Workspace resolved'
-                        : 'Resolved',
+                    label: user.role === 'agent' ? 'Assigned resolved' : 'Resolved',
                     value: stats?.resolved,
                     icon: CheckCheck,
                     color: 'mint',
@@ -931,8 +936,8 @@ function Workspace({
               {user.role === 'viewer' && (
                 <div className="role-note">
                   <CircleHelp size={16} />
-                  You have Viewer access. You can read every ticket and conversation in your
-                  workspace.
+                  You can create requests and track all company tickets and conversations. An Admin
+                  assigns tickets; existing-ticket changes and replies are read-only for Viewers.
                 </div>
               )}
             </>
@@ -969,8 +974,9 @@ function Workspace({
           notify={setToast}
         />
       )}
-      {modal === 'ticket' && user.role !== 'viewer' && (
+      {modal === 'ticket' && user.role !== 'agent' && (
         <NewTicket
+          allowAssignment={user.role === 'admin'}
           close={closeModal}
           members={writers}
           done={(id) => {
@@ -983,6 +989,7 @@ function Workspace({
       )}
       {modal === 'member' && user.role === 'admin' && (
         <NewMember
+          organizationDomain={organization.emailDomain || user.email.split('@')[1] || ''}
           close={closeModal}
           done={() => {
             closeModal();

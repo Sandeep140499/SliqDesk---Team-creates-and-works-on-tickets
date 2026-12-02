@@ -8,12 +8,25 @@ import type { User } from './types.js';
 import { hashPassword } from './password.js';
 import { authenticate, readSessionToken, sessionCookieOptions } from './sessions.js';
 
-const memberSchema = z.strictObject({
-  name: z.string().trim().min(2).max(80),
-  email: z.string().trim().max(254).toLowerCase().pipe(z.email()),
-  password: z.string().min(10).max(128),
-  role: z.enum(['admin', 'agent', 'viewer']),
-});
+const memberSchema = z
+  .strictObject({
+    name: z.string().trim().min(2).max(80),
+    username: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1)
+      .max(64)
+      .regex(/^[a-z0-9](?:[a-z0-9._+-]*[a-z0-9])?$/)
+      .optional(),
+    email: z.string().trim().max(254).toLowerCase().pipe(z.email()).optional(),
+    password: z.string().min(10).max(128),
+    role: z.enum(['admin', 'agent', 'viewer']),
+  })
+  .refine(
+    (value) => Boolean(value.username) !== Boolean(value.email),
+    'Provide a username, or a legacy email, but not both.',
+  );
 const roleSchema = z.strictObject({ role: z.enum(['admin', 'agent', 'viewer']) });
 const passwordSchema = z.strictObject({ password: z.string().min(10).max(128) });
 const columns = 'id, org_id AS "orgId", name, email, role';
@@ -104,17 +117,34 @@ export function createMembersRouter(store: Store) {
     const actor = await requireAdmin(req);
     const input = memberSchema.parse(req.body);
     const passwordHash = await hashPassword(input.password);
-    const member = await withAdmin(
-      actor,
-      async (client) =>
-        (
-          await client.query<User>(
-            `INSERT INTO users (id, org_id, name, email, password_hash, role)
+    const member = await withAdmin(actor, async (client) => {
+      const organization = await client.query<{ domain: string | null }>(
+        'SELECT email_domain AS domain FROM organizations WHERE id = $1',
+        [actor.orgId],
+      );
+      const domain = organization.rows[0]?.domain;
+      if (!domain)
+        throw new MemberError(
+          409,
+          'COMPANY_DOMAIN_MISSING',
+          'The company email domain is not configured.',
+        );
+      if (input.email && input.email.split('@')[1] !== domain)
+        throw new MemberError(
+          400,
+          'EMAIL_DOMAIN_MISMATCH',
+          'Use a username within your company email domain.',
+        );
+      const username = input.username ?? input.email!.split('@')[0];
+      const email = z.string().max(254).pipe(z.email()).parse(`${username}@${domain}`);
+      return (
+        await client.query<User>(
+          `INSERT INTO users (id, org_id, name, email, password_hash, role)
          VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${columns}`,
-            [randomUUID(), actor.orgId, input.name, input.email, passwordHash, input.role],
-          )
-        ).rows[0],
-    );
+          [randomUUID(), actor.orgId, input.name, email, passwordHash, input.role],
+        )
+      ).rows[0];
+    });
     res.status(201).json({ member });
   });
 

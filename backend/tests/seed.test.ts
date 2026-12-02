@@ -69,7 +69,9 @@ describe('idempotent demo setup', () => {
 
   it('retains an existing account if a reserved demo email is already used', async () => {
     const t = f!;
-    const existing = await t.member('agent', 'admin@acme.test');
+    const existing = await t.member('agent');
+    // Simulate an older record before domain-based member creation.
+    await t.store.run("UPDATE users SET email='admin@acme.test' WHERE id=$1", existing.user.id);
     const result = await seedDemoData(t.store);
     assert.equal(result[0].status, 'skipped');
     assert.equal(result[1].status, 'created');

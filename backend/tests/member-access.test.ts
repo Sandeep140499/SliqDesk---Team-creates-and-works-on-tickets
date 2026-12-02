@@ -130,7 +130,7 @@ describe('member access and assignee status rules', () => {
     assert.equal((await t.request(path, { method: 'PATCH', body: { password } })).status, 404);
   });
 
-  it('allows only Admin/current assignee status changes and rejects claiming plus status in one request', async () => {
+  it('allows Admin/current assignee status changes and prevents claiming unassigned tickets', async () => {
     const t = f!;
     const agent = await t.member('agent');
     const another = await t.member('agent', 'another@example.test');
@@ -139,24 +139,17 @@ describe('member access and assignee status rules', () => {
     for (const body of [
       { status: 'in_progress' },
       { assigneeId: agent.user.id, status: 'in_progress' },
-    ]) {
-      const denied = await t.request(`/tickets/${ticket.id}`, {
-        method: 'PATCH',
-        cookie: agent.cookie,
-        body,
-      });
-      assert.equal(denied.status, 403);
-      assert.equal((await denied.json()).error.code, 'STATUS_FORBIDDEN');
-    }
-    let current = (await (await t.request(`/tickets/${ticket.id}`)).json()).ticket;
-    assert.equal(current.status, 'open');
-    assert.equal(current.assigneeId, null);
+    ])
+      assert.equal(
+        (await t.request(`/tickets/${ticket.id}`, { method: 'PATCH', cookie: agent.cookie, body }))
+          .status,
+        404,
+      );
     assert.equal(
       (
         await t.request(`/tickets/${ticket.id}`, {
           method: 'PATCH',
-          cookie: agent.cookie,
-          body: { status: 'open', priority: 'high', assigneeId: agent.user.id },
+          body: { assigneeId: agent.user.id },
         })
       ).status,
       200,
@@ -171,33 +164,34 @@ describe('member access and assignee status rules', () => {
       ).status,
       200,
     );
-    for (const cookie of [another.cookie, viewer.cookie])
-      assert.equal(
-        (
-          await t.request(`/tickets/${ticket.id}`, {
-            method: 'PATCH',
-            cookie,
-            body: { status: 'resolved' },
-          })
-        ).status,
-        403,
-      );
+    assert.equal(
+      (
+        await t.request(`/tickets/${ticket.id}`, {
+          method: 'PATCH',
+          cookie: another.cookie,
+          body: { status: 'resolved' },
+        })
+      ).status,
+      404,
+    );
+    assert.equal(
+      (
+        await t.request(`/tickets/${ticket.id}`, {
+          method: 'PATCH',
+          cookie: viewer.cookie,
+          body: { status: 'resolved' },
+        })
+      ).status,
+      403,
+    );
     assert.equal(
       (await t.request(`/tickets/${ticket.id}`, { method: 'PATCH', body: { status: 'resolved' } }))
         .status,
       200,
     );
-    current = (await (await t.request(`/tickets/${ticket.id}`)).json()).ticket;
-    assert.equal(current.status, 'resolved');
-    const unassigned = await t.create();
     assert.equal(
-      (
-        await t.request(`/tickets/${unassigned.id}`, {
-          method: 'PATCH',
-          body: { status: 'in_progress' },
-        })
-      ).status,
-      200,
+      (await (await t.request(`/tickets/${ticket.id}`)).json()).ticket.status,
+      'resolved',
     );
   });
 });

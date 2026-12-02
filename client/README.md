@@ -26,7 +26,7 @@ The complete root Compose file also serves the production client at [http://loca
 
 ## Checks
 
-`npm.cmd run check` runs file presence, TypeScript, ESLint, Prettier, five API-helper tests and twenty-seven React DOM interaction tests. The interaction tests use jsdom, simulated API responses and an event-stream fixture; they test rendered controls and submitted payloads. `npm.cmd run build` produces the production bundle.
+`npm.cmd run check` runs file presence, TypeScript, ESLint, Prettier, five API-helper tests and thirty-four React DOM interaction tests. The interaction tests use jsdom, simulated API responses and an event-stream fixture; they test rendered controls and submitted payloads. `npm.cmd run build` produces the production bundle.
 
 With Vite still running, use a second VS Code terminal:
 
@@ -80,3 +80,11 @@ The ordinary login form accepts every role, starts blank and reads submitted fie
 ## Current ticket workflow
 
 Overdue rows have a tinted background, edge marker and text label for every role. The server orders them first before pagination without bypassing organization/filter/assignee scope. The normal member flow is Add member with an initial password once, then login with that exact password; reset is optional recovery. An isolated PostgreSQL-backed React form integration also verifies Agent and Viewer creation followed by first login without calling the reset endpoint. See `TICKET_WORKFLOW_UPDATE.md`.
+
+## Final permissions and email form
+
+Admins and Viewers can create tickets; Agent creation is hidden and rejected by the API. Viewer requests start unassigned. Only Admins assign work. Agents see only their assigned tickets, including counts, comments, alerts and activity. Viewers read all company tickets/statuses; existing-ticket updates and replies remain read-only. Resolved status is Admin-only; closed tickets cannot change.
+
+The Add member form suggests a local username from the full name and displays the pinned company suffix. It sends username, name, role and one initial password. The API derives the actual email from the organization record. Login still requires the full email and that password; reset is optional recovery.
+
+Ticket details and comments load independently, have retry controls and discard cached data on access loss. Controls are sized for readable selected text on desktop/mobile. See the root FINAL_DEMO_UPDATE.md and VERIFICATION.md.

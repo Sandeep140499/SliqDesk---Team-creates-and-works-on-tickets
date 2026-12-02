@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SliqDesk PostgreSQL Full Stack",
-    "description": "Start with Login. Postman keeps the HttpOnly session cookie in its cookie jar. Switch email/password variables to test roles and organizations. Ticket/member creation captures IDs for subsequent requests. Demo writes affect only your local database.",
+    "description": "Start with Login. Postman keeps the HttpOnly session cookie in its cookie jar. Switch email/password variables to test roles and organizations. Ticket/member creation captures IDs for subsequent requests. Demo writes affect only your local database. Final permissions: Admin/Viewer create; Admin assigns; Agents read and work only their assigned tickets; Viewers track company tickets but cannot update or comment.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -402,10 +402,10 @@
               }
             ],
             "url": "{{baseUrl}}/members",
-            "description": "",
+            "description": "Admin only. The server appends the company email domain to username. The initial password works immediately.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Demo Agent\",\n  \"email\": \"agent-{{$timestamp}}@sliqdesk.test\",\n  \"password\": \"SliqDesk123!\",\n  \"role\": \"agent\"\n}",
+              "raw": "{\n  \"name\": \"Demo Agent\",\n  \"password\": \"SliqDesk123!\",\n  \"role\": \"agent\",\n  \"username\": \"agent-{{$timestamp}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

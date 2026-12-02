@@ -1,10 +1,7 @@
 {
-  "version": 3,
+  "version": 4,
+  "description": "Cumulative final company-domain, role-permission and ticket-detail update. Private environment files and database data are retained.",
   "files": [
-    {
-      "path": ".env.example",
-      "sha256": "0dd2575c264a13dae7ffab44c35aa026005ff56e3f1f3c415cf18c00fcbb65ff"
-    },
     {
       "path": ".gitignore",
       "sha256": "62f306a87c25b89f7c509f47f7fc8048c466b1bda3c5aa3f646e4e49b0872014"
@@ -14,72 +11,240 @@
       "sha256": "f583ff6d8ba542b76af46c4c024a0941b77aee51133bb0f69ec6eb1fa613de7e"
     },
     {
+      "path": "FINAL_DEMO_UPDATE.md",
+      "sha256": "724605940601ccfa0d22fecf29e1552d07d2a67fe7207ed26790b2e0ff1deaeb"
+    },
+    {
       "path": "MEMBER_ACCESS_UPDATE.md",
-      "sha256": "19c306341c2c2bd9f3a698f5e85bb920f3f109f337d18311f4c609ddd88ffc66"
+      "sha256": "7322cef63d3053b239f9cbf997a97c86883e11ddf5c283b57a3ac2ea3365e136"
     },
     {
       "path": "README.md",
-      "sha256": "c72109168f6bec1957fa453764a1c7ff609e02fcddc3fa069f8cb8a3747dc1b7"
+      "sha256": "2dd9662263fabce005d8906cf559a7e4dbbe5811e60b95e97cc7baf8ca7ad241"
+    },
+    {
+      "path": "SliqDesk_Interview_Demo_Guide.md",
+      "sha256": "de2d1734ee85e6a62590acd8986d0202c1a07ef0e56efcddadd3fe4df214d43a"
+    },
+    {
+      "path": "SliqDesk_Project_Mind_Map.svg",
+      "sha256": "0b3d91c630c8d9e2e13bb56b6da7ee4f78cc2286619d71b99aced204138f19d2"
     },
     {
       "path": "TICKET_WORKFLOW_UPDATE.md",
-      "sha256": "29b878d5ebae8ca2b640c8ac4fa084269c0d7559f74919d18b0f3bd95bb7b953"
+      "sha256": "7322cef63d3053b239f9cbf997a97c86883e11ddf5c283b57a3ac2ea3365e136"
     },
     {
       "path": "VERIFICATION.md",
-      "sha256": "a892073ee78f0174f6d638e596314c4da0a7120d6a760bbf3a7213b7e10ef681"
+      "sha256": "76ad46dbafb0ace99242282ce86891d71097ca83cceff8d2a4b2ddbb8f8c0065"
     },
     {
       "path": "WINDOWS_UPDATE.md",
-      "sha256": "e206484ab3dc43e98b3592e577569ccf4e8d27fa299d8ea78e6d0a06800d0df3"
+      "sha256": "7322cef63d3053b239f9cbf997a97c86883e11ddf5c283b57a3ac2ea3365e136"
+    },
+    {
+      "path": "backend/.dockerignore",
+      "sha256": "bf6c3962e83cc562b91a309f3f3117b832c7f795fcf85429e7cc6484a305d119"
+    },
+    {
+      "path": "backend/.gitignore",
+      "sha256": "57afe2e64f690e9cdb402663ff40dce0408b3e9081f13b28fe91edf1e8d3717d"
+    },
+    {
+      "path": "backend/.prettierignore",
+      "sha256": "169c8853482455d1cec4cdbf78d53b14037c7ab947857e115d50720430284c96"
+    },
+    {
+      "path": "backend/.prettierrc.json",
+      "sha256": "85378d4d734cb7d35641c44ffdf322fe0bc76a3b12841927f20aa5f0eba12695"
+    },
+    {
+      "path": "backend/Dockerfile",
+      "sha256": "2c698141f9401d1651ce28fe24d29812cc03fea14d0c56872353a05a6c226960"
     },
     {
       "path": "backend/SliqDesk.postman_collection.json",
-      "sha256": "7b03087828b73f0a60a889337221de673fe91a055b6755cdda0962df01efc3bb"
+      "sha256": "16d86bf57b3db4172beca0cb2cecfe0e25a9d0833670a49017709403066ebb8a"
+    },
+    {
+      "path": "backend/eslint.config.js",
+      "sha256": "f7f921aeb149c7cff76a5e5aef0a22ed4d7d70be0ee47e50214f29c2f110b01b"
     },
     {
       "path": "backend/openapi.json",
-      "sha256": "c5e3e775fdc0ca30b900d62c171f7ea8875e9a7b16542f1ef246af8ce51deee2"
+      "sha256": "59642f6ca28300eb7623d79af5ac69b19c3228c63704847b78398803ad64b16b"
+    },
+    {
+      "path": "backend/package-lock.json",
+      "sha256": "0e0c003e64aaff2297b6eae725c3547cc31fa0cb69cfd569060a746010747f80"
+    },
+    {
+      "path": "backend/package.json",
+      "sha256": "81e88c832f99da743318c430cf5aba136a2badd6e19ea27bd67f160f96b4e9ff"
+    },
+    {
+      "path": "backend/scripts/validate-openapi.mjs",
+      "sha256": "18797d3461de0aabdd187feec691404235935cfdababd9a35911d2562f4871ad"
+    },
+    {
+      "path": "backend/src/api-document.ts",
+      "sha256": "cf23594690de84f531da12e0ec8d48dfec0778cd60df78fe4d7c1a44054a9e5d"
+    },
+    {
+      "path": "backend/src/app.ts",
+      "sha256": "7a0ae6f4c508af4183c40bfbfc79bc107676ada1550fce77e9e54d1807a8812e"
+    },
+    {
+      "path": "backend/src/auth-routes.ts",
+      "sha256": "3b14460421ce7c2e97460b17a3367a6f13834ac769e2d949bfb1c347477a4a12"
+    },
+    {
+      "path": "backend/src/check-database.ts",
+      "sha256": "44d4ca32f0216bd797ddcbb9da466699e2b31d9cbed0b8d54a6eda4045f5ba7f"
+    },
+    {
+      "path": "backend/src/config.ts",
+      "sha256": "34d2f6961ce5d98b92343898f97f11fd57e16a69d0608981c4139275625929f5"
+    },
+    {
+      "path": "backend/src/db.ts",
+      "sha256": "ba50e9f94f991a9feef5d9339f85aa3d758a57c7d14790389ee676871a1534fd"
+    },
+    {
+      "path": "backend/src/doc-helpers.ts",
+      "sha256": "dc6f38824608872284d382ed02d78a9d86300502e5b0db6053f9f63cace3116d"
+    },
+    {
+      "path": "backend/src/event-routes.ts",
+      "sha256": "9bc038ad6f2f91a1e91efc5dc1fcbb6ffe57622ae4ee88764661e716b05645e2"
+    },
+    {
+      "path": "backend/src/export-openapi.ts",
+      "sha256": "a4f62af71d89d3a14f6ce9a54479fcb5faf6cb2e948215b3ce1dc1fda35e7683"
+    },
+    {
+      "path": "backend/src/index.ts",
+      "sha256": "4dbadfca612c520c522011cbb94ce7553d359d2c4db9a183e564d611d2e63251"
     },
     {
       "path": "backend/src/members-documentation.ts",
-      "sha256": "0c666e0f3451575bb4a3ee5fab08994a0c7af85be999dc0181b6f149c337ff35"
+      "sha256": "c8a6414a6dd7c895633ac4c6e8609b7da93b884ca0635544764185c8d8cb41f6"
     },
     {
       "path": "backend/src/members-routes.ts",
-      "sha256": "c07b48eed8bdbc9ed2357abbacd3d50887dd1f0c563dca8d01119faf6473cf42"
+      "sha256": "2306ece2176d772c7aeac08b05e472a67b62baed7234d39f3a590d4e96936666"
+    },
+    {
+      "path": "backend/src/openapi.ts",
+      "sha256": "60b0007de5fc85d8db48f353f32e70c5f8c62e4cb9c4f37128160ccfd087c137"
+    },
+    {
+      "path": "backend/src/password.ts",
+      "sha256": "94c2cedf4f7213069d5d76efcd250d4306b6bedd57ecfb73326a0676ef0d226a"
+    },
+    {
+      "path": "backend/src/realtime-documentation.ts",
+      "sha256": "ccfaff35771de6aead81147b16c9596242631f50de05d49ae6357cbe322ce90b"
+    },
+    {
+      "path": "backend/src/realtime-schema.ts",
+      "sha256": "9a160f81ce7c13eaa7037d55268bcf63e17292a79925ff75b6852a4d471c1ccc"
+    },
+    {
+      "path": "backend/src/seed-data.ts",
+      "sha256": "c64fed881d505fb15f43c7f97be7d31c41943cde3b205fd1ad3f734b79233f66"
+    },
+    {
+      "path": "backend/src/seed.ts",
+      "sha256": "44bcb3526ace84dca46885ba06eb7c7b88a36dd2dd85eda1bf3d8ad2636aa358"
+    },
+    {
+      "path": "backend/src/sessions.ts",
+      "sha256": "20f2d970d9d5b0f652efee10d8eda825023a7f14871e60831b6548bb5cd9fb48"
+    },
+    {
+      "path": "backend/src/setup.ts",
+      "sha256": "f1ffd04e99b9a4ba625c7e5adb92d42ebfc2cc9884762bba8b2235765649b301"
+    },
+    {
+      "path": "backend/src/sla.ts",
+      "sha256": "23a31301f326207586c468a8e707755102e2f4f146c9414e191c26aeb729688d"
     },
     {
       "path": "backend/src/ticket-documentation.ts",
-      "sha256": "8e69d491da4aaa0b36c6948695051710521e8b7002c4ff8a42dae1f3e898cd8a"
+      "sha256": "e9224d2092ca77057d6170ff71ef3ff672c425cd748bc92a4e4edb08b24640ce"
     },
     {
       "path": "backend/src/ticket-routes.ts",
-      "sha256": "db442729a8b294df6354b23384ec074ba47663d005be0ae121b63d4e93c48d34"
+      "sha256": "1629f38bc353da3f8fa548a08ad2760b9b4118d3505e17799082eb1d29fe8c65"
     },
     {
       "path": "backend/src/ticket-schema.ts",
       "sha256": "3b2c8fa767e86e62ae0cfabaf8bda9430493a37112f5b895a37148f961e99c8b"
     },
     {
+      "path": "backend/src/ticket-types.ts",
+      "sha256": "774f7224ec6baa39f08d240c7502cc4b2cf21a3be7b90941e7c244b22d17a65a"
+    },
+    {
+      "path": "backend/src/types.ts",
+      "sha256": "6fd2cfc06835b778fb3a1943898c8344b5f76023dfd54b1394086ee42b0ec359"
+    },
+    {
+      "path": "backend/src/worker.ts",
+      "sha256": "fd27a409b0edb2e1563b7c30caef0dced571cfa93a4ffc304eb8c565c6dcec69"
+    },
+    {
+      "path": "backend/tests/auth.test.ts",
+      "sha256": "d310c57598998d06a6af4e7acee8739a9a288753dc66d0f3ae9a9ee7e29890a2"
+    },
+    {
+      "path": "backend/tests/client-api.test.ts",
+      "sha256": "da026191bf32835bf65e9daa4adba83ca827ac12abb2eba3fb729db704029176"
+    },
+    {
+      "path": "backend/tests/final-permissions.test.ts",
+      "sha256": "a6756b55d020b761fd6bd60f8db59fecfca1b986c645c6778ef79b7a9011c097"
+    },
+    {
+      "path": "backend/tests/helpers/fixture.ts",
+      "sha256": "80f2f4fc0902769276393c6dad18ad97866ee0f39d37c4441ba58ddf793156be"
+    },
+    {
       "path": "backend/tests/member-access.test.ts",
-      "sha256": "1499fbeda677f9a276f4caf2d15b1c6b1a067e2de2fa72e92c4a0411d8fcda3c"
+      "sha256": "365491d3b4c0a43b643d2e970999dee78fafac252127bfed57dfd1adff1c4526"
+    },
+    {
+      "path": "backend/tests/members.test.ts",
+      "sha256": "1ce5c915a5e7c638e1de4d58efa5326b8cf0e9e49e8eefbbb9799d6183f4674a"
+    },
+    {
+      "path": "backend/tests/realtime.test.ts",
+      "sha256": "eef07d6bf2a51afbf1d8ae6de3953fe145b75cb824ce7fb4ba54e0faa7c089a3"
+    },
+    {
+      "path": "backend/tests/seed.test.ts",
+      "sha256": "1942b1ae0774bca905ac4b173033f8d8cc241203d75c33fdf268e46806565b0a"
     },
     {
       "path": "backend/tests/tickets.test.ts",
-      "sha256": "bfdf1775a28fee2c78851179047c6a7969ed0bcdfbdcf7933912c7c6eb7ca68f"
+      "sha256": "a711ae316c8e6ca7d8035ddcef94d321191b570eea2dc99cb1ed56c07850a688"
     },
     {
       "path": "backend/tests/workflow.test.ts",
       "sha256": "51a198ae081cbdabc8bad1820eb2560d570fe3e34ddc25c1580319584e48aeba"
     },
     {
-      "path": "client/.dockerignore",
-      "sha256": "e553c92c2a1be8476533d21d149b3cd8634c4f942ff93591d6fa5519f0918b8b"
+      "path": "backend/tsconfig.json",
+      "sha256": "27f818df031deb7eddc82b8c0f5d58d51a0aa33f4f98bcdd238248e018601aea"
     },
     {
-      "path": "client/.env.example",
-      "sha256": "22f19530ba5be1032dd0bf275e27fd0d6ab96d5a3a8789108bec3885c48327db"
+      "path": "backend/tsconfig.tests.json",
+      "sha256": "23b172868a9b480f6daa1aaeed654b3ae47a8515ff57361c8fbc0d87539a626a"
+    },
+    {
+      "path": "client/.dockerignore",
+      "sha256": "e553c92c2a1be8476533d21d149b3cd8634c4f942ff93591d6fa5519f0918b8b"
     },
     {
       "path": "client/.gitignore",
@@ -99,11 +264,11 @@
     },
     {
       "path": "client/README.md",
-      "sha256": "7b2dbb375e5872218ab5e93eeea590e284fae090ed32711a1dfd8c7c8c6d6d22"
+      "sha256": "6540ea18f6e5e635a3d437ea820179a9a9d6ec7d2c50a166e9b938e6b804ecd6"
     },
     {
       "path": "client/client-files.json",
-      "sha256": "8ffbcb16c51faf3c69531db17efa7a87da190d4ea3b0048c21515a787403ef2f"
+      "sha256": "e25f27da8351798dcc3b22d95af715e86ba90a178efcd0de8829594a23c6623e"
     },
     {
       "path": "client/eslint.config.js",
@@ -135,23 +300,23 @@
     },
     {
       "path": "client/scripts/check-ui-connection.mjs",
-      "sha256": "0e1815619fcc82fc5f50f4ca24db1b0251f971c9bbecdd46ec3e12d36422a004"
+      "sha256": "b6569eb37432b24b01a642917da15a1389135878fc322d3657c4d399300e5064"
     },
     {
       "path": "client/src/App.tsx",
-      "sha256": "64368353764319a7e2e00468cf1cbbec4ff32e8aade386c37564bb0f12633b16"
+      "sha256": "ad5f12e28191822343d620522cdf0a7f6a14f10bcce4447a533590820ab06f68"
     },
     {
       "path": "client/src/Auth.tsx",
-      "sha256": "ba768ee95431ca6726bd27cf8dc50e847268bb119412d33097ffa4d2a96f072f"
+      "sha256": "c7fe604aee2824e88c37e31dbecc3a422006c04d9961b4d5c1f6970d29fd2c03"
     },
     {
       "path": "client/src/Team.tsx",
-      "sha256": "56aeba3ae728266d77cfe887f6088f56da06aad9ac1d87bc15a969db40394020"
+      "sha256": "649356d85b2a36e0ba6518807d3fffa7d09517376b7fb5332e5f60e79479e8dc"
     },
     {
       "path": "client/src/TicketDetail.tsx",
-      "sha256": "0a2b86e600b9982df40aee81122cd049a6d55437c0a88f56d6220c5002435412"
+      "sha256": "d856a2fddc0a71dd7b52415326f0010f0c10ea5910722d6cd2ddd4ee2482cf15"
     },
     {
       "path": "client/src/api.ts",
@@ -163,7 +328,7 @@
     },
     {
       "path": "client/src/forms.tsx",
-      "sha256": "d50860c0c8b78f74dc0d2c40ee668a56a3b57814b7f975fb7cd381015b5129e2"
+      "sha256": "e1a89669edb67094f8b13cb1ca6109a2ec752300385d6919da3d55facbe5afe6"
     },
     {
       "path": "client/src/main.tsx",
@@ -171,15 +336,19 @@
     },
     {
       "path": "client/src/styles.css",
-      "sha256": "b8fbe1be6373493cdfaee04105f240026f29467091896ca13fa2015d2dbf2d36"
+      "sha256": "f0ad9dd5bc22e744a93e9b1e579d6baf21d533c81adc0e0ae369545308ab9553"
     },
     {
       "path": "client/src/types.ts",
-      "sha256": "9de18cc588d1b8740c8fac6b41cfedb2c31d96f0df98187effe0a12b4870b3aa"
+      "sha256": "848c6472721f102616219d41d430a7401b78e2643ba006e969285343d70c5483"
     },
     {
       "path": "client/tests/api.test.ts",
       "sha256": "0633f326034fb70756d3f0716fef943f83d2006609fa3f5c4cf5c649b2e33175"
+    },
+    {
+      "path": "client/tests/final-demo.test.tsx",
+      "sha256": "974075389926c9740450e982632ec5de96f071e6b211863c6e7077e733b016b4"
     },
     {
       "path": "client/tests/helpers/dom.ts",
@@ -187,19 +356,19 @@
     },
     {
       "path": "client/tests/helpers/fixture.ts",
-      "sha256": "b6dba90c7420c4c12e0b3bcb11fac199b01962ad7df26a31258880a5cc9e261c"
+      "sha256": "46d90f03ae637847fa824129b0eec62df612156a92ff60d9ff7327e0701b50ac"
     },
     {
       "path": "client/tests/integration/member-first-login.tsx",
-      "sha256": "d3c2afa440f24cb4d801a880e43ba463afa5c3dd454739c6a2e4f50239880061"
+      "sha256": "3f9ac37d78731679379924d03202892e5393439db2b0c7cc25bdfbb8b004dbc7"
     },
     {
       "path": "client/tests/member-access.test.tsx",
-      "sha256": "91ab8d0e54533e01608cca2db13d3b643b2a9f5c567a59379bdfc7971cd67823"
+      "sha256": "baeb0f0a8f2574f5edf6755f3108ce482de0e9a9207a1785f87793ea81344fd2"
     },
     {
       "path": "client/tests/ui.test.tsx",
-      "sha256": "771faf178c3bf5a6857efe84d7b92585a0b5e8b45dee88050d78b87d33c922ef"
+      "sha256": "05edcc452d6bde24338b34f017686e113635e3bc16fb049b258f3e0a38c2da45"
     },
     {
       "path": "client/tests/workflow.test.tsx",

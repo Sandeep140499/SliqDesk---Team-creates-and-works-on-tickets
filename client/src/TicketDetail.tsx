@@ -45,6 +45,10 @@ export function TicketDetail({
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [error, setError] = useState('');
+  const [ticketError, setTicketError] = useState('');
+  const [commentError, setCommentError] = useState('');
+  const [commentsLoading, setCommentsLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
   const [saving, setSaving] = useState(false);
   const [body, setBody] = useState('');
   const [draft, setDraft] = useState<{ status: Status; priority: Priority; assigneeId: string }>({
@@ -65,26 +69,32 @@ export function TicketDetail({
     dirtyRef.current = dirty;
   }, [dirty]);
   useEffect(() => {
+    setTicket(null);
+    setComments([]);
+    setCommentTotal(0);
+    setCommentPage(1);
+    setBody('');
+    setDirty(false);
+    dirtyRef.current = false;
+    setRemoteChanged(false);
+    setError('');
+    setTicketError('');
+    setCommentError('');
+    setCommentsLoading(true);
+    stickToLatest.current = true;
+    panelRef.current?.scrollTo?.(0, 0);
+  }, [id]);
+  useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
-    Promise.all([
-      api<{ ticket: Ticket }>(`/tickets/${id}`, 'GET', undefined, signal),
-      api<{ comments: Comment[]; pagination: Pagination }>(
-        `/tickets/${id}/comments?page=${commentPage}&limit=20`,
-        'GET',
-        undefined,
-        signal,
-      ),
-    ])
-      .then(([result, conversation]) => {
+    api<{ ticket: Ticket }>(`/tickets/${id}`, 'GET', undefined, signal)
+      .then(({ ticket: latest }) => {
         if (signal.aborted) return;
-        const latest = result.ticket;
         setTicket(latest);
-        setCommentTotal(conversation.pagination.total);
+        setTicketError('');
         const canEdit =
           latest.status !== 'closed' &&
-          (user.role === 'admin' ||
-            (user.role === 'agent' && (!latest.assigneeId || latest.assigneeId === user.id)));
+          (user.role === 'admin' || (user.role === 'agent' && latest.assigneeId === user.id));
         if (!dirtyRef.current || !canEdit) {
           setDraft({
             status: latest.status,
@@ -98,16 +108,53 @@ export function TicketDetail({
             dirtyRef.current = false;
           }
         } else if (latest.updatedAt !== draftVersion.current) setRemoteChanged(true);
+      })
+      .catch((error: unknown) => {
+        if (signal.aborted) return;
+        setTicketError(errorMessage(error));
+        if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
+          setTicket(null);
+          setComments([]);
+          setBody('');
+          setDirty(false);
+          dirtyRef.current = false;
+        }
+      });
+    return () => controller.abort();
+  }, [id, epoch, retry, user.id, user.role]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    setCommentsLoading(true);
+    api<{ comments: Comment[]; pagination: Pagination }>(
+      `/tickets/${id}/comments?page=${commentPage}&limit=20`,
+      'GET',
+      undefined,
+      signal,
+    )
+      .then((conversation) => {
+        if (signal.aborted) return;
+        setCommentTotal(conversation.pagination.total);
         const lastPage = Math.max(1, conversation.pagination.totalPages);
         if (stickToLatest.current && commentPage !== lastPage) setCommentPage(lastPage);
         else setComments(conversation.comments);
-        setError('');
+        setCommentError('');
       })
-      .catch((error) => {
-        if (!signal.aborted) setError(errorMessage(error));
+      .catch((error: unknown) => {
+        if (signal.aborted) return;
+        setCommentError(errorMessage(error));
+        if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
+          setTicket(null);
+          setComments([]);
+          setBody('');
+          setTicketError(errorMessage(error));
+        }
+      })
+      .finally(() => {
+        if (!signal.aborted) setCommentsLoading(false);
       });
     return () => controller.abort();
-  }, [id, epoch, commentPage, user.id, user.role]);
+  }, [id, epoch, retry, commentPage, user.id, user.role]);
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -151,8 +198,7 @@ export function TicketDetail({
   const editable =
     ticket &&
     ticket.status !== 'closed' &&
-    (user.role === 'admin' ||
-      (user.role === 'agent' && (!ticket.assigneeId || ticket.assigneeId === user.id)));
+    (user.role === 'admin' || (user.role === 'agent' && ticket.assigneeId === user.id));
   const canChangeStatus = Boolean(
     editable &&
     ticket &&
@@ -234,7 +280,21 @@ export function TicketDetail({
           </button>
         </header>
         {!ticket ? (
-          <div className="loading-state">{error || <LoaderCircle className="spin" />}</div>
+          <div className="loading-state" role={ticketError ? 'alert' : 'status'}>
+            {ticketError ? (
+              <>
+                <p>{ticketError}</p>
+                <button className="button secondary" onClick={() => setRetry((value) => value + 1)}>
+                  Retry ticket
+                </button>
+              </>
+            ) : (
+              <>
+                <LoaderCircle className="spin" />
+                <span>Loading ticket…</span>
+              </>
+            )}
+          </div>
         ) : (
           <>
             <div className="detail-heading">
@@ -246,6 +306,14 @@ export function TicketDetail({
               </div>
             </div>
             <div className="detail-content">
+              {ticketError && (
+                <div className="form-error" role="alert">
+                  {ticketError}
+                  <button className="text-button" onClick={() => setRetry((value) => value + 1)}>
+                    Retry ticket
+                  </button>
+                </div>
+              )}
               <div className="ticket-meta">
                 <span>
                   Created by <strong>{ticket.creatorName}</strong>
@@ -306,7 +374,7 @@ export function TicketDetail({
                     <select
                       value={draft.assigneeId}
                       onChange={(e) => field('assigneeId', e.target.value)}
-                      disabled={!editable || saving}
+                      disabled={!editable || user.role !== 'admin' || saving}
                     >
                       <option value="">Unassigned</option>
                       {ticket.assigneeId && !members.some((m) => m.id === ticket.assigneeId) && (
@@ -326,7 +394,7 @@ export function TicketDetail({
                   <p className="permission-hint">
                     {ticket.status === 'resolved'
                       ? 'Only an Admin can reopen or close a resolved ticket.'
-                      : 'Assign this ticket to yourself and save before changing its status.'}
+                      : 'An Admin manages ticket assignments.'}
                   </p>
                 )}
                 {editable && dirty && (
@@ -363,8 +431,8 @@ export function TicketDetail({
                     {ticket.status === 'closed'
                       ? 'This conversation is closed and cannot be changed.'
                       : user.role === 'viewer'
-                        ? 'Viewers can read this conversation.'
-                        : 'This ticket is assigned to another teammate. You can still add a comment.'}
+                        ? 'You can track this ticket. An Admin or its assigned Agent manages updates.'
+                        : 'This ticket is no longer assigned to you.'}
                   </p>
                 )}
               </div>
@@ -405,7 +473,18 @@ export function TicketDetail({
                 <h3>
                   Conversation <span>{commentTotal}</span>
                 </h3>
-                {comments.length ? (
+                {commentError ? (
+                  <div className="form-error" role="alert">
+                    Comments could not be loaded. {commentError}
+                    <button className="text-button" onClick={() => setRetry((value) => value + 1)}>
+                      Retry comments
+                    </button>
+                  </div>
+                ) : commentsLoading && !comments.length ? (
+                  <p className="no-comments" role="status">
+                    Loading comments…
+                  </p>
+                ) : comments.length ? (
                   comments.map((c) => (
                     <article className="comment" key={c.id}>
                       <Avatar name={c.authorName} />
@@ -453,7 +532,7 @@ export function TicketDetail({
                   </div>
                 )}
               </section>
-              {user.role !== 'viewer' && ticket.status !== 'closed' && (
+              {editable && (
                 <form className="comment-form" onSubmit={comment}>
                   <label htmlFor="comment-body">Keep the conversation going</label>
                   <textarea
