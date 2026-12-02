@@ -1,0 +1,21 @@
+{
+  "name": "sliqdesk-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "install:all": "npm --prefix backend ci && npm --prefix client ci",
+    "setup": "npm --prefix backend run setup",
+    "dev": "npm --prefix client run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:worker": "npm --prefix backend run worker",
+    "build": "npm --prefix backend run build && npm --prefix client run build",
+    "test": "npm --prefix backend test && npm --prefix client test",
+    "lint": "npm --prefix backend run lint && npm --prefix client run lint",
+    "check": "npm run check:files && npm --prefix backend run check && npm --prefix client run check",
+    "check:files": "node scripts/check-project.mjs"
+  }
+}
